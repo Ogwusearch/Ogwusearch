@@ -1,0 +1,22 @@
+"""Settings validation tests."""
+
+import pytest
+from pydantic import ValidationError
+
+from ogwusearch_ai.config.settings import Settings
+
+
+def test_settings_defaults_are_local_and_safe() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.environment == "local"
+    assert settings.request_timeout_seconds == 30.0
+
+
+def test_settings_reject_invalid_environment() -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, environment="unknown")  # type: ignore[arg-type]
+
+
+def test_settings_reject_non_positive_timeout() -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, request_timeout_seconds=0)

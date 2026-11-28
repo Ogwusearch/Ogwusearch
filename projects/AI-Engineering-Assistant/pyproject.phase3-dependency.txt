@@ -1,0 +1,2 @@
+# Merge this dependency into [project].dependencies in pyproject.toml:
+"langgraph>=1.0,<2",

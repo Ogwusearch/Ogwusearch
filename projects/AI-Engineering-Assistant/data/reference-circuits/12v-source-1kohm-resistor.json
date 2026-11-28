@@ -1,0 +1,52 @@
+{
+  "specification_id": "reference-12v-1kohm-dc",
+  "revision": 1,
+  "title": "12 V DC source with 1 kΩ resistor",
+  "circuit": {
+    "id": "dc-source-resistor-load",
+    "nodes": [
+      {"id": "gnd", "isReference": true},
+      {"id": "supply"}
+    ],
+    "components": [
+      {
+        "id": "R1",
+        "kind": "resistor",
+        "terminals": {"positive": "supply", "negative": "gnd"},
+        "parameters": {"resistanceOhms": 1000}
+      },
+      {
+        "id": "V1",
+        "kind": "voltage-source",
+        "terminals": {"positive": "supply", "negative": "gnd"},
+        "parameters": {"voltageVolts": 12}
+      }
+    ]
+  },
+  "requirements": {
+    "objective": "Verify the DC operating point of the 12 V source and 1 kΩ resistor.",
+    "analysis_type": "linear_dc",
+    "reference_node_id": "gnd",
+    "required_node_ids": ["supply"],
+    "required_component_ids": ["R1", "V1"],
+    "acceptance_criteria": [
+      {
+        "quantity": "node_voltage_v",
+        "target_id": "supply",
+        "expected": 12,
+        "tolerance": 0.001
+      },
+      {
+        "quantity": "branch_current_a",
+        "target_id": "R1",
+        "expected": 0.012,
+        "tolerance": 0.000001
+      },
+      {
+        "quantity": "branch_power_w",
+        "target_id": "R1",
+        "maximum": 0.15
+      }
+    ]
+  }
+}

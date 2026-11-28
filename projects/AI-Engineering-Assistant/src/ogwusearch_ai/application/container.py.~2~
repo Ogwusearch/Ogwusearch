@@ -1,0 +1,33 @@
+"""Composition root and explicit dependency injection for the application."""
+
+from dataclasses import dataclass
+
+from ogwusearch_ai.application.services.circuit_engine_operations import (
+    CircuitEngineOperations,
+)
+from ogwusearch_ai.application.services.execute_engine_operation import ExecuteEngineOperation
+from ogwusearch_ai.infrastructure.ogwusearch.unconfigured_circuit_engine import (
+    UnconfiguredCircuitEngine,
+)
+from ogwusearch_ai.infrastructure.ogwusearch.unconfigured_engine import (
+    UnconfiguredEngineeringEngine,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationContainer:
+    """Application dependencies created at the process boundary."""
+
+    execute_engine_operation: ExecuteEngineOperation
+    circuit_engine_operations: CircuitEngineOperations
+
+
+def build_container() -> ApplicationContainer:
+    """Build safe defaults; production engine transports are intentionally unavailable."""
+
+    generic_engine = UnconfiguredEngineeringEngine()
+    circuit_engine = UnconfiguredCircuitEngine()
+    return ApplicationContainer(
+        execute_engine_operation=ExecuteEngineOperation(engine=generic_engine),
+        circuit_engine_operations=CircuitEngineOperations(engine=circuit_engine),
+    )

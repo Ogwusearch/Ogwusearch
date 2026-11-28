@@ -1,0 +1,31 @@
+"""Validated application settings; no credentials or endpoint guesses."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Runtime settings loaded from environment variables and an optional .env file."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="OGWUSEARCH_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
+
+    app_name: str = "Ogwusearch AI Engineering Assistant"
+    environment: Literal["local", "test", "staging", "production"] = "local"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return cached process settings. Tests should instantiate Settings directly."""
+
+    return Settings()

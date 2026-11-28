@@ -1,0 +1,24 @@
+"""Composition root and explicit dependency injection for Phase 0."""
+
+from dataclasses import dataclass
+
+from ogwusearch_ai.application.services.execute_engine_operation import ExecuteEngineOperation
+from ogwusearch_ai.infrastructure.ogwusearch.unconfigured_engine import (
+    UnconfiguredEngineeringEngine,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationContainer:
+    """Application dependencies created at the process boundary."""
+
+    execute_engine_operation: ExecuteEngineOperation
+
+
+def build_container() -> ApplicationContainer:
+    """Build a safe default container; engine execution is intentionally unavailable."""
+
+    engine = UnconfiguredEngineeringEngine()
+    return ApplicationContainer(
+        execute_engine_operation=ExecuteEngineOperation(engine=engine)
+    )

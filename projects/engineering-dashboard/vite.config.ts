@@ -2,11 +2,15 @@ import { defineConfig, type Plugin } from "vite";
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-const WORKSPACE_ROOT = "/home/ogwu/workspace/ogwusearch";
+const WORKSPACE_ROOT = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
 
 interface CommandResult {
   readonly ok: boolean;

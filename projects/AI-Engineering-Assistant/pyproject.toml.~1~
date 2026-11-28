@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ogwusearch-ai-engineering-assistant"
+version = "0.1.0"
+description = "Agent orchestration foundation for Ogwusearch Engineering; deterministic calculations remain in authoritative engineering engines."
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = { text = "Proprietary" }
+authors = [{ name = "Ogwusearch Engineering" }]
+dependencies = [
+  "pydantic>=2.11,<3",
+  "pydantic-settings>=2.8,<3",
+  "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.11,<1",
+  "mypy>=1.15,<2",
+]
+
+[project.scripts]
+ogwusearch-ai = "ogwusearch_ai.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ogwusearch_ai"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = []
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["ogwusearch_ai"]
+warn_unused_ignores = true

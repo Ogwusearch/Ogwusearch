@@ -1,0 +1,17 @@
+import asyncio
+
+import pytest
+
+from ogwusearch_ai.application.container import build_container
+from ogwusearch_ai.contracts.circuit import CircuitDefinition
+from ogwusearch_ai.domain.errors import IntegrationNotConfigured
+
+
+def test_container_wires_circuit_use_cases_to_fail_closed_adapter() -> None:
+    container = build_container()
+    circuit = CircuitDefinition.model_validate(
+        {"id": "container-test", "nodes": [], "components": []}
+    )
+
+    with pytest.raises(IntegrationNotConfigured):
+        asyncio.run(container.circuit_engine_operations.validate(circuit))

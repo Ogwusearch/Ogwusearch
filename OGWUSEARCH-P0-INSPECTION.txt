@@ -1,0 +1,760 @@
+OGWUSEARCH P0 ENGINEERING INSPECTION
+Date: 2026-11-28T02:49:08-08:00
+Repository: /home/ogwu/workspace/Ogwusearch
+
+
+==========================================
+1. GIT STATUS
+==========================================
+## main...origin/main
+?? OGWUSEARCH-P0-INSPECTION.txt
+?? projects/AI-Engineering-Assistant/
+?? projects/ogswebapp/README.md.pre-deployment-backup
+?? projects/ogswebapp/ogwusearch-profile-portrait.jpg
+?? projects/ogswebapp/src/components/layout/Header.tsx.bak-task-02-6
+?? projects/ogswebapp/src/data/profile.ts.bak-task-02-6
+?? projects/ogswebapp/src/data/projects.ts.bak-20261124
+?? projects/ogswebapp/src/features/experiments/pages/ExperimentsPage.tsx.bak-task-02-6
+?? projects/ogswebapp/src/features/home/components/Contact.tsx.bak-task-02-6
+main
+2c19923 Merge pull request #6 from Ogwusearch/dependabot/npm_and_yarn/projects/ogswebapp/multi-5ab4bbf038
+
+
+==========================================
+2. REPOSITORY STRUCTURE
+==========================================
+.
+./docs
+./docs/architecture
+./docs/engineering
+./docs/foundation
+./docs/roadmap
+./docs/standards
+./experiments
+./node_modules
+./packages
+./packages/auth
+./packages/auth/dist
+./packages/auth/src
+./packages/authorization
+./packages/authorization/dist
+./packages/authorization/src
+./packages/battery-engine
+./packages/battery-engine/dist
+./packages/battery-engine/node_modules
+./packages/battery-engine/src
+./packages/circuit-engine
+./packages/circuit-engine/dist
+./packages/circuit-engine/node_modules
+./packages/circuit-engine/src
+./packages/electrical-engine
+./packages/electrical-engine/src
+./packages/engineering-core
+./packages/engineering-core/dist
+./packages/engineering-core/node_modules
+./packages/engineering-core/src
+./packages/engineering-core/tests
+./packages/engineering-telemetry
+./packages/engineering-telemetry/dist
+./packages/engineering-telemetry/node_modules
+./packages/engineering-telemetry/src
+./packages/engineering-telemetry/tests
+./packages/engineering-tools
+./packages/engineering-tools/dist
+./packages/engineering-tools/node_modules
+./packages/engineering-tools/src
+./packages/engineering-types
+./packages/engineering-types/dist
+./packages/engineering-types/node_modules
+./packages/engineering-types/src
+./packages/engineering-types/tests
+./packages/engineering-units
+./packages/engineering-units/dist
+./packages/engineering-units/node_modules
+./packages/engineering-units/src
+./packages/engineering-units/tests
+./packages/engineering-validation
+./packages/engineering-validation/dist
+./packages/engineering-validation/node_modules
+./packages/engineering-validation/src
+./packages/load-engine
+./packages/load-engine/dist
+./packages/load-engine/node_modules
+./packages/load-engine/src
+./packages/solar-engine
+./packages/solar-engine/dist
+./packages/solar-engine/node_modules
+./packages/solar-engine/src
+./packages/solar-engine/tests
+./projects
+./projects/AI-Engineering-Assistant
+./projects/AI-Engineering-Assistant/.mypy_cache
+./projects/AI-Engineering-Assistant/.pytest_cache
+./projects/AI-Engineering-Assistant/.ruff_cache
+./projects/AI-Engineering-Assistant/.venv
+./projects/AI-Engineering-Assistant/config
+./projects/AI-Engineering-Assistant/data
+./projects/AI-Engineering-Assistant/docs
+./projects/AI-Engineering-Assistant/prompts
+./projects/AI-Engineering-Assistant/scripts
+./projects/AI-Engineering-Assistant/src
+./projects/AI-Engineering-Assistant/storage
+./projects/AI-Engineering-Assistant/tests
+./projects/Engineering-Notes
+./projects/Engineering-Notes/calculations
+./projects/Engineering-Notes/software-architecture
+./projects/Engineering-Notes/standards
+./projects/Engineering-Notes/templates
+./projects/SolarAudit
+./projects/SolarAudit/dist
+./projects/SolarAudit/node_modules
+./projects/SolarAudit/src
+./projects/SolarAudit/tests
+./projects/engineering-dashboard
+./projects/engineering-dashboard/dist
+./projects/engineering-dashboard/node_modules
+./projects/engineering-dashboard/src
+./projects/engineering-observability
+./projects/engineering-observability/dist
+./projects/engineering-observability/node_modules
+./projects/engineering-observability/src
+./projects/ogswebapp
+./projects/ogswebapp/dist
+./projects/ogswebapp/docs
+./projects/ogswebapp/node_modules
+./projects/ogswebapp/public
+./projects/ogswebapp/src
+./services
+./services/engineering-api
+./services/engineering-api/dist
+./services/engineering-api/node_modules
+./services/engineering-api/src
+./services/engineering-mcp
+./services/engineering-mcp/dist
+./services/engineering-mcp/node_modules
+./services/engineering-mcp/src
+./tools
+./tools/generators
+./tools/scripts
+
+
+==========================================
+3. PACKAGE CONFIGURATION
+==========================================
+
+----- package.json -----
+{
+  "name": "@ogwusearch/engineering",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --pretty false",
+    "test": "pnpm -r --if-present build && vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vitest": "^5.0.1"
+  }
+}
+
+----- pnpm-workspace.yaml -----
+packages:
+  - "packages/*"
+  - "projects/*"
+
+overrides:
+  source-map-js: "^1.2.2"
+
+----- tsconfig.json -----
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/engineering-types"
+    },
+    {
+      "path": "./packages/engineering-validation"
+    },
+    {
+      "path": "./packages/engineering-units"
+    },
+    {
+      "path": "./packages/engineering-core"
+    },
+    {
+      "path": "./packages/solar-engine"
+    }
+  ]
+}
+
+
+==========================================
+4. HARDCODED PATH REFERENCES
+==========================================
+inspect-repo.sh:5:ROOT="/home/ogwu/workspace/ogwusearch"
+inspect-repo.sh:170:    -n '@ogwusearch/' \
+projects/engineering-dashboard/vite.config.ts:9:const WORKSPACE_ROOT = "/home/ogwu/workspace/ogwusearch";
+projects/engineering-dashboard/vite.config.ts:83:    name: "ogwusearch-local-workspace-api",
+
+
+==========================================
+5. PYTHON AUTHENTICATION ADAPTER
+==========================================
+"""HTTPX adapter for the authoritative TypeScript circuit-engine REST API.
+
+The adapter transports circuit definitions and validates returned wire contracts. It
+contains no circuit-analysis formulas and never converts a failed solver result into
+success. The supplied ``AsyncClient`` is owned by the caller and must be closed there.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Protocol
+
+import httpx
+from pydantic import SecretStr, ValidationError
+
+from ogwusearch_ai.config.settings import Settings
+from ogwusearch_ai.contracts.circuit import (
+    CircuitDefinition,
+    CircuitValidationResult,
+    LinearDcSolverResult,
+    linear_dc_solver_result_adapter,
+)
+from ogwusearch_ai.domain.errors import (
+    EngineContractViolation,
+    IntegrationNotConfigured,
+)
+
+
+class BearerTokenProvider(Protocol):
+    """Obtains an access token for each call, allowing refresh-capable providers."""
+
+    async def get_access_token(self) -> str:
+        """Return a non-empty access token issued by the configured auth provider."""
+        ...
+
+
+class StaticBearerTokenProvider:
+    """Simple environment/configuration-backed provider for a pre-issued access token.
+
+    This class does not issue, validate, or refresh credentials. Production deployments
+    that require rotation should inject a refresh-capable ``BearerTokenProvider``.
+    """
+
+    def __init__(self, token: SecretStr) -> None:
+        if not token.get_secret_value().strip():
+            raise ValueError("Engineering API access token must not be empty.")
+        self._token = token
+
+    async def get_access_token(self) -> str:
+        return self._token.get_secret_value()
+
+
+class EngineeringApiUnavailable(RuntimeError):
+    """The API could not be reached or did not respond before the HTTPX timeout."""
+
+
+class EngineeringApiRequestError(RuntimeError):
+    """The API returned a non-2xx response with its structured error information."""
+
+    def __init__(
+        self,
+        *,
+        status_code: int,
+        code: str,
+        message: str,
+        request_id: str | None,
+    ) -> None:
+        super().__init__(f"Engineering API returned HTTP {status_code}: {code}: {message}")
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.request_id = request_id
+
+
+def create_engine_api_http_client(settings: Settings) -> httpx.AsyncClient:
+    """Create an HTTPX client from validated settings.
+
+    The returned client is owned by the caller and must be closed with ``async with``
+    or ``await client.aclose()``. The API base URL must be the service origin/root,
+    because the REST paths are absolute paths rooted at ``/api/v1``.
+    """
+
+    if settings.engineering_api_base_url is None or settings.engineering_api_token is None:
+        raise IntegrationNotConfigured(
+            "Set OGWUSEARCH_ENGINEERING_API_BASE_URL and "
+            "OGWUSEARCH_ENGINEERING_API_TOKEN to configure the TypeScript API."
+        )
+
+    base_url = str(settings.engineering_api_base_url).rstrip("/")
+    return httpx.AsyncClient(
+        base_url=base_url,
+        timeout=httpx.Timeout(settings.request_timeout_seconds),
+        headers={"accept": "application/json"},
+        follow_redirects=False,
+    )
+
+
+class HttpxCircuitEngine:
+    """Delegates circuit validation and DC analysis to the TypeScript REST service."""
+
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        token_provider: BearerTokenProvider,
+    ) -> None:
+        self._client = client
+        self._token_provider = token_provider
+
+    async def validate_circuit(
+        self,
+        circuit: CircuitDefinition,
+    ) -> CircuitValidationResult:
+        payload = await self._post_json(
+            "/api/v1/circuits/validate",
+            circuit,
+        )
+        try:
+            return CircuitValidationResult.model_validate(payload)
+        except ValidationError as exc:
+            raise EngineContractViolation(
+                "The engineering API validation response does not match the "
+                "inspected CircuitValidationResult contract."
+            ) from exc
+
+    async def solve_linear_dc_circuit(
+        self,
+        circuit: CircuitDefinition,
+    ) -> LinearDcSolverResult:
+        payload = await self._post_json(
+            "/api/v1/circuits/analyze/dc",
+            circuit,
+        )
+        try:
+            return linear_dc_solver_result_adapter.validate_python(payload)
+        except ValidationError as exc:
+            raise EngineContractViolation(
+                "The engineering API DC solver response does not match the "
+                "inspected LinearDcSolverResult contract."
+            ) from exc
+
+    async def _post_json(
+        self,
+        path: str,
+        circuit: CircuitDefinition,
+    ) -> Any:
+        token = await self._token_provider.get_access_token()
+        if not token.strip():
+            raise IntegrationNotConfigured("The bearer-token provider returned an empty token.")
+
+        request_body = circuit.model_dump(
+            mode="json",
+            by_alias=True,
+            exclude_unset=True,
+        )
+
+        try:
+            response = await self._client.post(
+                path,
+                json=request_body,
+                headers={"authorization": f"Bearer {token}"},
+            )
+        except httpx.TimeoutException as exc:
+            raise EngineeringApiUnavailable(
+                "The engineering API request timed out."
+            ) from exc
+        except httpx.RequestError as exc:
+            raise EngineeringApiUnavailable(
+                "The engineering API could not be reached."
+            ) from exc
+
+        if not 200 <= response.status_code < 300:
+            raise self._request_error(response)
+
+        try:
+            return response.json()
+        except ValueError as exc:
+            raise EngineContractViolation(
+                "The engineering API returned a successful response that was not valid JSON."
+            ) from exc
+
+    @staticmethod
+    def _request_error(response: httpx.Response) -> EngineeringApiRequestError:
+        code = "ENGINEERING_API_HTTP_ERROR"
+        message = "The engineering API rejected the request."
+        request_id = response.headers.get("x-request-id")
+
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+
+        if isinstance(payload, dict):
+            error = payload.get("error")
+            if isinstance(error, dict):
+                candidate_code = error.get("code")
+                candidate_message = error.get("message")
+                candidate_request_id = error.get("requestId")
+                if isinstance(candidate_code, str) and candidate_code:
+                    code = candidate_code
+                if isinstance(candidate_message, str) and candidate_message:
+                    message = candidate_message
+                if isinstance(candidate_request_id, str) and candidate_request_id:
+                    request_id = candidate_request_id
+
+        return EngineeringApiRequestError(
+            status_code=response.status_code,
+            code=code,
+            message=message,
+            request_id=request_id,
+        )
+
+
+==========================================
+6. AUTHENTICATION TESTS
+==========================================
+projects/AI-Engineering-Assistant/tests/__init__.py
+projects/AI-Engineering-Assistant/tests/acceptance/test_cli.py
+projects/AI-Engineering-Assistant/tests/agents/test_requirements_agent.py
+projects/AI-Engineering-Assistant/tests/conftest.py
+projects/AI-Engineering-Assistant/tests/contract/test_engine_envelope_roundtrip.py
+projects/AI-Engineering-Assistant/tests/contract/test_typescript_contract_mapping.py
+projects/AI-Engineering-Assistant/tests/domain/test_circuit_acceptance.py
+projects/AI-Engineering-Assistant/tests/domain/test_requirements_assessment.py
+projects/AI-Engineering-Assistant/tests/fakes/__init__.py
+projects/AI-Engineering-Assistant/tests/fakes/circuit_engine.py
+projects/AI-Engineering-Assistant/tests/graph/test_workflow.py
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py
+projects/AI-Engineering-Assistant/tests/integration/test_unconfigured_circuit_engine.py
+projects/AI-Engineering-Assistant/tests/integration/test_unconfigured_engine.py
+projects/AI-Engineering-Assistant/tests/unit/test_circuit_engine_operations.py
+projects/AI-Engineering-Assistant/tests/unit/test_container.py
+projects/AI-Engineering-Assistant/tests/unit/test_contracts.py
+projects/AI-Engineering-Assistant/tests/unit/test_execute_engine_operation.py
+projects/AI-Engineering-Assistant/tests/unit/test_httpx_client_configuration.py
+projects/AI-Engineering-Assistant/tests/unit/test_settings.py
+projects/AI-Engineering-Assistant/tests/workflows/test_circuit_design_workflow.py
+--
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-19-from ogwusearch_ai.infrastructure.ogwusearch.httpx_circuit_engine import (
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-20-    EngineeringApiRequestError,
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-21-    EngineeringApiUnavailable,
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-22-    HttpxCircuitEngine,
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py:23:    StaticBearerTokenProvider,
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-24-)
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-25-
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-26-CIRCUIT_PAYLOAD = {
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-27-    "id": "dc-source-resistor-load",
+--
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-88-        transport=httpx.MockTransport(handler),
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-89-    )
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-90-    engine = HttpxCircuitEngine(
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-91-        client,
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py:92:        StaticBearerTokenProvider(SecretStr("test-token-issued-by-fixture")),
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-93-    )
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-94-    return engine, client
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-95-
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-96-
+--
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-101-
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-102-    def handler(request: httpx.Request) -> httpx.Response:
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-103-        observed["path"] = request.url.path
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-104-        observed["method"] = request.method
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py:105:        observed["authorization"] = request.headers.get("authorization")
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-106-        observed["payload"] = json.loads(request.content)
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-107-        return httpx.Response(200, json=VALIDATION_RESPONSE)
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-108-
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-109-    engine, client = make_engine(handler)
+--
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-113-        asyncio.run(client.aclose())
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-114-
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-115-    assert observed["path"] == "/api/v1/circuits/validate"
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-116-    assert observed["method"] == "POST"
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py:117:    assert observed["authorization"] == "Bearer test-token-issued-by-fixture"
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-118-    assert observed["payload"] == CIRCUIT_PAYLOAD
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-119-    assert result.valid is True
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-120-    assert result.errors == ()
+projects/AI-Engineering-Assistant/tests/integration/test_httpx_circuit_engine.py-121-
+
+
+==========================================
+7. MIGRATION INVENTORY
+==========================================
+./projects/AI-Engineering-Assistant/.venv/lib/python3.14/site-packages/langsmith/_internal/__pycache__/_v2_migration_utils.cpython-314-pytest-9.2.0.pyc
+./projects/AI-Engineering-Assistant/.venv/lib/python3.14/site-packages/langsmith/_internal/_v2_migration_utils.py
+./projects/AI-Engineering-Assistant/.venv/lib/python3.14/site-packages/pydantic/__pycache__/_migration.cpython-314.pyc
+./projects/AI-Engineering-Assistant/.venv/lib/python3.14/site-packages/pydantic/_migration.py
+
+
+==========================================
+8. DASHBOARD ROOT DISCOVERY
+==========================================
+import { defineConfig, type Plugin } from "vite";
+import { execFile } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+const WORKSPACE_ROOT = "/home/ogwu/workspace/ogwusearch";
+
+interface CommandResult {
+  readonly ok: boolean;
+  readonly output: string;
+  readonly error?: string;
+}
+
+async function runCommand(
+  command: string,
+  args: readonly string[],
+): Promise<CommandResult> {
+  try {
+    const result = await execFileAsync(command, [...args], {
+      cwd: WORKSPACE_ROOT,
+      timeout: 120_000,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+
+    return {
+      ok: true,
+      output: result.stdout.trim(),
+    };
+  } catch (error) {
+    const err = error as {
+      stdout?: string;
+      stderr?: string;
+      message?: string;
+    };
+
+    return {
+      ok: false,
+      output: err.stdout?.trim() ?? "",
+      error: err.stderr?.trim() ?? err.message ?? "Command failed",
+    };
+  }
+}
+
+function readJsonFile(path: string): Record<string, unknown> | null {
+  try {
+    if (!existsSync(path)) {
+      return null;
+    }
+
+    return JSON.parse(readFileSync(path, "utf8")) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return null;
+  }
+}
+
+function directoryNames(path: string): string[] {
+  if (!existsSync(path)) {
+    return [];
+  }
+
+  try {
+    return readdirSync(path, {
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isDirectory())
+      .filter((entry) => !entry.name.startsWith("."))
+      .filter((entry) => entry.name !== "node_modules")
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+function workspaceApiPlugin(): Plugin {
+  return {
+    name: "ogwusearch-local-workspace-api",
+
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        if (!request.url?.startsWith("/api/workspace")) {
+          next();
+          return;
+        }
+
+        response.setHeader("Content-Type", "application/json");
+
+        const url = new URL(
+          request.url,
+          "http://127.0.0.1:4173",
+        );
+
+        const runChecks =
+          url.searchParams.get("checks") === "true";
+
+        const git = await runCommand("git", [
+          "status",
+          "--short",
+        ]);
+
+        const branch = await runCommand("git", [
+          "branch",
+          "--show-current",
+        ]);
+
+        const commit = await runCommand("git", [
+          "rev-parse",
+          "--short",
+          "HEAD",
+        ]);
+
+        const rootPackage = readJsonFile(
+          join(WORKSPACE_ROOT, "package.json"),
+        );
+
+        const projectsPath = join(
+          WORKSPACE_ROOT,
+          "projects",
+        );
+
+        const packagesPath = join(
+          WORKSPACE_ROOT,
+          "packages",
+        );
+
+        const servicesPath = join(
+          WORKSPACE_ROOT,
+          "services",
+        );
+
+        const projects = directoryNames(projectsPath);
+        const packages = directoryNames(packagesPath);
+        const services = directoryNames(servicesPath);
+
+        const projectDetails = projects.map((name) => {
+          const projectRoot = join(
+            projectsPath,
+            name,
+          );
+
+          const packageJson = readJsonFile(
+            join(projectRoot, "package.json"),
+          );
+
+          return {
+            name,
+            path: projectRoot,
+            packageName:
+              typeof packageJson?.name === "string"
+                ? packageJson.name
+                : name,
+            version:
+              typeof packageJson?.version === "string"
+                ? packageJson.version
+                : null,
+            hasPackageJson:
+              existsSync(join(projectRoot, "package.json")),
+            hasSource:
+              existsSync(join(projectRoot, "src")),
+            hasReadme:
+              existsSync(join(projectRoot, "README.md")),
+          };
+        });
+
+        const packageDetails = packages.map((name) => {
+          const packageRoot = join(
+            packagesPath,
+            name,
+          );
+
+          const packageJson = readJsonFile(
+            join(packageRoot, "package.json"),
+          );
+
+          return {
+            name,
+            path: packageRoot,
+            packageName:
+              typeof packageJson?.name === "string"
+                ? packageJson.name
+                : name,
+            version:
+              typeof packageJson?.version === "string"
+                ? packageJson.version
+                : null,
+          };
+        });
+
+        let tests: CommandResult | null = null;
+        let build: CommandResult | null = null;
+        let typecheck: CommandResult | null = null;
+
+        if (runChecks) {
+          typecheck = await runCommand("pnpm", [
+            "-r",
+            "--if-present",
+            "typecheck",
+          ]);
+
+          tests = await runCommand("pnpm", [
+            "-r",
+            "--if-present",
+            "test",
+          ]);
+
+          build = await runCommand("pnpm", [
+            "-r",
+            "--if-present",
+            "build",
+          ]);
+        }
+
+        const solarAuditPath = join(
+          projectsPath,
+          "SolarAudit",
+        );
+
+        const solarAuditPackage = readJsonFile(
+          join(solarAuditPath, "package.json"),
+        );
+
+        const responseBody = {
+          generatedAt: new Date().toISOString(),
+
+          workspace: {
+            root: WORKSPACE_ROOT,
+            exists: existsSync(WORKSPACE_ROOT),
+            packageName:
+              typeof rootPackage?.name === "string"
+                ? rootPackage.name
+                : null,
+          },
+
+          git: {
+            branch: branch.output || null,
+            commit: commit.output || null,
+            dirty:
+              git.ok &&
+              git.output.length > 0,
+            changes: git.output
+              ? git.output
+                  .split("\n")
+                  .filter(Boolean)
+              : [],
+          },
+
+          projects: {
+            count: projects.length,
+            names: projects,
+            details: projectDetails,
+          },
+
+          packages: {
+            count: packages.length,
+
+
+==========================================
+9. TOOL VERSIONS
+==========================================
+v22.23.5

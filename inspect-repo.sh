@@ -2,7 +2,32 @@
 
 set -euo pipefail
 
-ROOT="/home/ogwu/workspace/ogwusearch"
+SCRIPT_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")" || {
+    echo "ERROR: Unable to resolve inspection script path." >&2
+    exit 1
+}
+SCRIPT_DIR="$(cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)" || {
+    echo "ERROR: Unable to determine inspection script directory." >&2
+    exit 1
+}
+
+ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
+    echo "ERROR: Unable to determine repository root." >&2
+    exit 1
+}
+ROOT="$(cd -- "$ROOT" && pwd -P)" || {
+    echo "ERROR: Unable to resolve repository root." >&2
+    exit 1
+}
+
+if [[ "$SCRIPT_DIR" != "$ROOT" ]] ||
+    [[ ! -f "$ROOT/package.json" ]] ||
+    ! grep -Eq '"name"[[:space:]]*:[[:space:]]*"@ogwusearch/engineering"' "$ROOT/package.json" ||
+    [[ ! -d "$ROOT/packages/solar-engine" ]]; then
+    echo "ERROR: The discovered Git repository is not the Ogwusearch Engineering checkout." >&2
+    exit 1
+fi
+
 cd "$ROOT"
 
 echo "============================================================"
