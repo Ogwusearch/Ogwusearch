@@ -38,11 +38,47 @@ def test_ready_requirements_stop_at_human_review_gate() -> None:
     assert "approval" not in result
 
 
-def test_invalid_requirements_fail_closed() -> None:
+def test_oversized_user_request_is_rejected_before_agent_execution() -> None:
+    calls = 0
+
     async def requirements(_: str) -> RequirementsAgentResult:
-        return RequirementsAgentResult(readiness="invalid", rationale="Contradictory constraints.")
+        nonlocal calls
+        calls += 1
+        return RequirementsAgentResult(readiness="ready", rationale="Should not run.")
 
     graph = build_engineering_graph(run_requirements=requirements)
-    result = asyncio.run(graph.ainvoke({"request_id": "r3", "user_request": "Design"}))
+    result = asyncio.run(
+        graph.ainvoke({"request_id": "r4", "user_request": "x" * 10_001})
+    )
+
     assert result["workflow_status"] == "failed"
-    assert "no design" in result["error"]
+    assert "maximum permitted length" in result["error"]
+    assert calls == 0
+
+
+def test_external_approval_field_cannot_bypass_engineer_review() -> None:
+    calls = 0
+
+    async def requirements(_: str) -> RequirementsAgentResult:
+        nonlocal calls
+        calls += 1
+        return RequirementsAgentResult(
+            readiness="ready",
+            normalized_requirements={"analysis_type": "linear_dc"},
+            rationale="Requirements are ready.",
+        )
+
+    graph = build_engineering_graph(run_requirements=requirements)
+    result = asyncio.run(
+        graph.ainvoke(
+            {
+                "request_id": "r5",
+                "user_request": "Analyze circuit",
+                "approval": {"approved": "yes"},
+            }
+        )
+    )
+
+    assert calls == 1
+    assert result["workflow_status"] == "awaiting_engineer_review"
+    assert result.get("approval") is None

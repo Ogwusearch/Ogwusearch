@@ -24,6 +24,7 @@ class EngineeringContractModel(BaseModel):
         extra="forbid",
         frozen=True,
         populate_by_name=True,
+        allow_inf_nan=False,
     )
 
 

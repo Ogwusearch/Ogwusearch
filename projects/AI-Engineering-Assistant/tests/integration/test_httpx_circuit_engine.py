@@ -201,6 +201,38 @@ def test_http_error_preserves_status_code_and_api_request_id(
     assert captured.value.request_id == "request-123"
 
 
+def test_http_error_does_not_expose_untrusted_message_or_unsafe_identifiers(
+    circuit: CircuitDefinition,
+) -> None:
+    secret_detail = "internal-secret-value"
+    long_controlled_id = "bad\\nrequest-id-" + ("x" * 200)
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            502,
+            json={
+                "error": {
+                    "code": "INVALID CODE\\n" + ("x" * 200),
+                    "message": f"Upstream diagnostic: {secret_detail}",
+                    "requestId": long_controlled_id,
+                }
+            },
+        )
+
+    engine, client = make_engine(handler)
+    try:
+        with pytest.raises(EngineeringApiRequestError) as captured:
+            asyncio.run(engine.validate_circuit(circuit))
+    finally:
+        asyncio.run(client.aclose())
+
+    assert captured.value.status_code == 502
+    assert captured.value.code == "ENGINEERING_API_HTTP_ERROR"
+    assert captured.value.message == "The engineering API rejected the request."
+    assert captured.value.request_id is None
+    assert secret_detail not in str(captured.value)
+
+
 def test_timeout_is_reported_as_api_unavailable(circuit: CircuitDefinition) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("test timeout", request=request)

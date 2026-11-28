@@ -7,6 +7,7 @@ success. The supplied ``AsyncClient`` is owned by the caller and must be closed 
 
 from __future__ import annotations
 
+import re
 from typing import Any, Protocol
 
 import httpx
@@ -168,7 +169,7 @@ class HttpxCircuitEngine:
             ) from exc
 
         if not 200 <= response.status_code < 300:
-            raise self._request_error(response, token)
+            raise self._request_error(response)
 
         try:
             return response.json()
@@ -178,12 +179,10 @@ class HttpxCircuitEngine:
             ) from exc
 
     @staticmethod
-    def _request_error(
-        response: httpx.Response,
-        token: str,
-    ) -> EngineeringApiRequestError:
+    def _request_error(response: httpx.Response) -> EngineeringApiRequestError:
+        # Treat all upstream error fields as untrusted. Do not expose the server's
+        # free-form message: it may contain credentials, personal data, or log controls.
         code = "ENGINEERING_API_HTTP_ERROR"
-        message = "The engineering API rejected the request."
         request_id = response.headers.get("x-request-id")
 
         try:
@@ -195,24 +194,22 @@ class HttpxCircuitEngine:
             error = payload.get("error")
             if isinstance(error, dict):
                 candidate_code = error.get("code")
-                candidate_message = error.get("message")
                 candidate_request_id = error.get("requestId")
-                if isinstance(candidate_code, str) and candidate_code:
+                if isinstance(candidate_code, str) and re.fullmatch(
+                    r"[A-Za-z0-9_.-]{1,80}", candidate_code
+                ):
                     code = candidate_code
-                if isinstance(candidate_message, str) and candidate_message:
-                    message = candidate_message
-                if isinstance(candidate_request_id, str) and candidate_request_id:
+                if isinstance(candidate_request_id, str):
                     request_id = candidate_request_id
 
-        if token:
-            code = code.replace(token, "[REDACTED]")
-            message = message.replace(token, "[REDACTED]")
-            if request_id is not None:
-                request_id = request_id.replace(token, "[REDACTED]")
+        if request_id is not None and not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{1,128}", request_id
+        ):
+            request_id = None
 
         return EngineeringApiRequestError(
             status_code=response.status_code,
             code=code,
-            message=message,
+            message="The engineering API rejected the request.",
             request_id=request_id,
         )

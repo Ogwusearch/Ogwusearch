@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import Literal
+from typing import Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
@@ -12,6 +12,52 @@ from ogwusearch_ai.agents.contracts import RequirementsAgentResult
 from ogwusearch_ai.graph.state import EngineeringAgentState
 
 RequirementsRunner = Callable[[str], Awaitable[RequirementsAgentResult]]
+
+
+class EngineeringWorkflowInput(TypedDict, total=False):
+    request_id: str
+    user_request: str
+
+
+
+MAX_USER_REQUEST_CHARS = 10_000
+MAX_REQUEST_ID_CHARS = 128
+
+
+def _initial_state_error(state: EngineeringAgentState) -> str | None:
+    """Validate request fields before invoking the requirements agent."""
+    request = state.get("user_request")
+    if not isinstance(request, str) or not request.strip():
+        return "A non-empty user_request string is required."
+    if len(request) > MAX_USER_REQUEST_CHARS:
+        return "The user_request exceeds the maximum permitted length."
+
+    request_id = state.get("request_id")
+    if request_id is not None and (
+        not isinstance(request_id, str)
+        or not request_id.strip()
+        or len(request_id) > MAX_REQUEST_ID_CHARS
+    ):
+        return "The request_id is invalid or exceeds the maximum permitted length."
+
+    return None
+
+
+def _input_guard_node(state: EngineeringAgentState) -> dict[str, object]:
+    error = _initial_state_error(state)
+    if error is None:
+        return {}
+    return {
+        "workflow_status": "failed",
+        "error": error,
+        "messages": ["Workflow input rejected before agent execution."],
+    }
+
+
+def _route_input(state: EngineeringAgentState) -> Literal["requirements", "invalid"]:
+    if state.get("workflow_status") == "failed":
+        return "invalid"
+    return "requirements"
 
 
 async def _requirements_node(
@@ -59,7 +105,8 @@ def _review_gate_node(state: EngineeringAgentState) -> dict[str, object]:
 def _invalid_node(state: EngineeringAgentState) -> dict[str, object]:
     return {
         "workflow_status": "failed",
-        "error": "Requirements were assessed as invalid; no design or calculation was started.",
+        "error": state.get("error")
+        or "Requirements were assessed as invalid; no design or calculation was started.",
     }
 
 
@@ -68,19 +115,25 @@ def build_engineering_graph(
 ) -> CompiledStateGraph[
     EngineeringAgentState,
     None,
-    EngineeringAgentState,
+    EngineeringWorkflowInput,
     EngineeringAgentState,
 ]:
     """Compile the graph with the requirements provider injected by the application container."""
-    builder = StateGraph(EngineeringAgentState)
+    builder = StateGraph(EngineeringAgentState, input_schema=EngineeringWorkflowInput)
     async def requirements_node(state: EngineeringAgentState) -> dict[str, object]:
         return await _requirements_node(state, run_requirements=run_requirements)
 
+    builder.add_node("input_guard", _input_guard_node)
     builder.add_node("requirements", requirements_node)
     builder.add_node("clarification", _clarification_node)
     builder.add_node("review_gate", _review_gate_node)
     builder.add_node("invalid", _invalid_node)
-    builder.add_edge(START, "requirements")
+    builder.add_edge(START, "input_guard")
+    builder.add_conditional_edges(
+        "input_guard",
+        _route_input,
+        {"requirements": "requirements", "invalid": "invalid"},
+    )
     builder.add_conditional_edges(
         "requirements",
         _route_readiness,

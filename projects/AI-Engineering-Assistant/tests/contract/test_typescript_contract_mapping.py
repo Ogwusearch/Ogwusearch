@@ -116,6 +116,45 @@ def test_solver_success_uses_discriminated_success_contract() -> None:
     assert result.model_dump(mode="json", by_alias=True, exclude_unset=True) == payload
 
 
+@pytest.mark.parametrize("non_finite", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize(
+    "location",
+    ["node_voltage", "branch_voltage", "branch_current", "branch_power"],
+)
+def test_solver_success_rejects_non_finite_numeric_results(
+    non_finite: float,
+    location: str,
+) -> None:
+    payload = {
+        "success": True,
+        "errors": [],
+        "analysis": {
+            "referenceNodeId": "0",
+            "nodeVoltages": {"0": 0, "n1": 5.0},
+            "branchResults": {
+                "R1": {
+                    "voltageVolts": 5.0,
+                    "currentAmps": 0.005,
+                    "powerWatts": 0.025,
+                }
+            },
+        },
+    }
+
+    if location == "node_voltage":
+        payload["analysis"]["nodeVoltages"]["n1"] = non_finite
+    else:
+        field = {
+            "branch_voltage": "voltageVolts",
+            "branch_current": "currentAmps",
+            "branch_power": "powerWatts",
+        }[location]
+        payload["analysis"]["branchResults"]["R1"][field] = non_finite
+
+    with pytest.raises(ValidationError):
+        linear_dc_solver_result_adapter.validate_python(payload)
+
+
 def test_solver_failure_preserves_machine_code_message_and_path() -> None:
     payload = {
         "success": False,
