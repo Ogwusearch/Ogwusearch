@@ -78,6 +78,8 @@ export async function executeAudit(
     runningAudit,
   );
 
+  let savedResult: AuditCalculationResult;
+
   try {
     const loads =
       await dependencies.loads.findByProjectId(
@@ -105,7 +107,7 @@ export async function executeAudit(
       },
     );
 
-    const savedResult =
+    savedResult =
       await saveResult(
         {
           auditId: audit.id,
@@ -118,19 +120,6 @@ export async function executeAudit(
             dependencies.results,
         },
       );
-
-    const completedAudit =
-      createStatusUpdate(
-        runningAudit,
-        "COMPLETED",
-        now,
-      );
-
-    await dependencies.audits.save(
-      completedAudit,
-    );
-
-    return savedResult;
   } catch (error) {
     const failedAudit =
       createStatusUpdate(
@@ -145,4 +134,17 @@ export async function executeAudit(
 
     throw error;
   }
+
+  const completedAudit =
+    createStatusUpdate(
+      runningAudit,
+      "COMPLETED",
+      now,
+    );
+
+  await dependencies.audits.save(
+    completedAudit,
+  );
+
+  return savedResult;
 }

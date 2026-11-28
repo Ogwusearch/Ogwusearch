@@ -721,4 +721,78 @@ describe("executeAudit", () => {
       "2026-10-01T11:00:00.000Z",
     );
   });
+
+  it("leaves the audit RUNNING when completion persistence fails", async () => {
+    const audit = createAudit();
+    const savedStatuses: SolarAudit["status"][] = [];
+    const completionError = new Error(
+      "Could not persist COMPLETED status",
+    );
+
+    const auditRepository: AuditRepository = {
+      async create(value) {
+        return value;
+      },
+
+      async findById() {
+        return audit;
+      },
+
+      async save(value) {
+        savedStatuses.push(value.status);
+
+        if (value.status === "COMPLETED") {
+          throw completionError;
+        }
+
+        return value;
+      },
+    };
+
+    const persistedResults: AuditCalculationResult[] = [];
+
+    const resultRepository: ResultRepository = {
+      async save(value) {
+        persistedResults.push(value);
+        return value;
+      },
+
+      async findByAuditId(auditId) {
+        return persistedResults.filter(
+          (value) => value.auditId === auditId,
+        );
+      },
+    };
+
+    await expect(
+      executeAudit(
+        {
+          auditId: audit.id,
+        },
+        {
+          audits: auditRepository,
+          loads: createLoadRepository([]),
+          results: resultRepository,
+          engine: createEngine(
+            createCalculationResult(),
+            {
+              runLoadAudit: 0,
+            },
+          ),
+          now: () => "2026-10-01T11:00:00.000Z",
+        },
+      ),
+    ).rejects.toBe(completionError);
+
+    expect(savedStatuses).toEqual([
+      "RUNNING",
+      "COMPLETED",
+    ]);
+
+    expect(persistedResults).toHaveLength(1);
+    expect(persistedResults[0]?.auditId).toBe(
+      audit.id,
+    );
+  });
+
 });
