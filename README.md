@@ -28,12 +28,12 @@ The repository is a pnpm workspace containing foundation and domain packages alo
 - [Quick start](#quick-start)
 - [Architecture principles](#architecture-principles)
 - [Workspace inventory](#workspace-inventory)
-- [Package scripts](#package-scripts)
+- [Workspace scripts](#workspace-scripts)
 - [Solar Engineering Engine](#solar-engineering-engine)
 - [Development and verification](#development-and-verification)
 - [Engineering standards](#engineering-standards)
 - [AI and MCP direction](#ai-and-mcp-direction)
-- [Architecture governance](#architecture-governance)
+- [Governance status](#governance-status)
 
 ---
 
@@ -225,27 +225,34 @@ The final three directory names are shown as workspace-level areas, not as an ex
 
 ---
 
-## Package scripts
+## Workspace scripts
 
-The following table summarizes scripts found in the package manifests during this audit. A dash means no script with that name was declared in the inspected manifest.
+The table below inventories the `build`, `typecheck`, `test`, and `test:watch` scripts declared in the root, package, project, and service manifests inspected for this audit. A dash means that the inspected manifest does not declare that script. Other scripts (such as `dev`, `lint`, and `preview`) are not included in this focused table.
 
-| Package | build | typecheck | test | test:watch |
-| --- | --- | --- | --- | --- |
-| auth | Yes | Yes | — | — |
-| authorization | Yes | Yes | — | — |
-| battery-engine | Yes | Yes | Yes | — |
-| circuit-engine | Yes | Yes | Yes | — |
-| electrical-engine | — | — | — | — |
-| engineering-core | Yes | Yes | Yes | Yes |
-| engineering-telemetry | Yes | Yes | Yes | Yes |
-| engineering-tools | Yes | Yes | — | — |
-| engineering-types | Yes | Yes | Yes | — |
-| engineering-units | Yes | Yes | Yes | — |
-| engineering-validation | Yes | Yes | Yes | — |
-| load-engine | Yes | Yes | Yes | — |
-| solar-engine | Yes | Yes | Yes | Yes |
+| Workspace entry | Directory | build | typecheck | test | test:watch |
+| --- | --- | --- | --- | --- | --- |
+| Root workspace | `.` | Yes | Yes | Yes | Yes |
+| auth | `packages/auth` | Yes | Yes | — | — |
+| authorization | `packages/authorization` | Yes | Yes | — | — |
+| battery-engine | `packages/battery-engine` | Yes | Yes | Yes | — |
+| circuit-engine | `packages/circuit-engine` | Yes | Yes | Yes | — |
+| electrical-engine | `packages/electrical-engine` | — | — | — | — |
+| engineering-core | `packages/engineering-core` | Yes | Yes | Yes | Yes |
+| engineering-telemetry | `packages/engineering-telemetry` | Yes | Yes | Yes | Yes |
+| engineering-tools | `packages/engineering-tools` | Yes | Yes | — | — |
+| engineering-types | `packages/engineering-types` | Yes | Yes | Yes | — |
+| engineering-units | `packages/engineering-units` | Yes | Yes | Yes | — |
+| engineering-validation | `packages/engineering-validation` | Yes | Yes | Yes | — |
+| load-engine | `packages/load-engine` | Yes | Yes | Yes | — |
+| solar-engine | `packages/solar-engine` | Yes | Yes | Yes | Yes |
+| SolarAudit | `projects/SolarAudit` | Yes | Yes | Yes | Yes |
+| engineering-dashboard | `projects/engineering-dashboard` | Yes | Yes | — | — |
+| engineering-observability | `projects/engineering-observability` | Yes | Yes | — | — |
+| ogswebapp | `projects/ogswebapp` | Yes | — | — | — |
+| engineering-api | `services/engineering-api` | Yes | Yes | — | — |
+| engineering-mcp | `services/engineering-mcp` | Yes | Yes | — | — |
 
-The root workspace also declares `build`, `typecheck`, `test`, and `test:watch`. These are manifest declarations, not proof that the commands currently pass on every machine.
+These are manifest declarations, not proof that commands currently pass on every machine. The `ogswebapp` manifest declares `build` but does not declare a `typecheck` script; its build command runs TypeScript project build mode as part of the build.
 
 ### Manifest-declared internal dependencies
 
@@ -466,37 +473,9 @@ The presence of an AI integration target does not imply that an MCP server or AI
 
 ---
 
-## Architecture governance
+## Governance status
 
-The repository contains an evolving architecture and package-governance effort under `docs/architecture/odpa/` (Ogwusearch Domain Package Architecture).
-
-**ODPA documents are drafts and are not approved standards.** Package classification, dependency rules, and migration decisions remain subject to audit and explicit approval.
-
-The governance sequence is:
-
-```text
-Document
-   |
-   v
-Inspect
-   |
-   v
-Classify
-   |
-   v
-Validate
-   |
-   v
-Consolidate
-   |
-   v
-Approve
-   |
-   v
-Plan implementation
-```
-
-A package's presence in the workspace or its provisional classification does not authorize renaming, migration, restructuring, dependency changes, or deletion.
+This README is an inventory and orientation document, not an approved architecture or package-governance standard. It does not establish package classifications, dependency policy, or authorization to rename, migrate, restructure, change dependencies, or delete workspace components. Those decisions require separately published, reviewed, and explicitly approved governance documentation.
 
 ---
 
