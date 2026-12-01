@@ -1,7 +1,7 @@
 {
   "name": "@ogwusearch/circuit-engine",
   "version": "0.1.0",
-  "description": "Circuit topology contracts and structural validation for Ogwusearch Engineering.",
+  "description": "Linear DC circuit analysis, topology contracts, and structural validation for Ogwusearch Engineering.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

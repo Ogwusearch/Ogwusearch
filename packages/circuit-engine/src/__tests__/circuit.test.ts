@@ -163,4 +163,116 @@ describe("validateCircuit", () => {
       ]),
     );
   });
+  it("rejects null input without throwing", () => {
+    expect(() => validateCircuit(null)).not.toThrow();
+
+    const result = validateCircuit(null);
+
+    expect(result.valid).toBe(false);
+    expect(result.issues[0]!.code).toBe("INVALID_CIRCUIT_STRUCTURE");
+  });
+
+  it("rejects missing node and component arrays", () => {
+    const result = validateCircuit({
+      id: "malformed",
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.issues.map((issue) => issue.path)).toEqual(
+      expect.arrayContaining(["nodes", "components"]),
+    );
+  });
+
+  it("rejects malformed node and component entries", () => {
+    const result = validateCircuit({
+      id: "malformed-entries",
+      nodes: [null],
+      components: [null],
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.issues.filter(
+        (issue) => issue.code === "INVALID_CIRCUIT_STRUCTURE",
+      ),
+    ).toHaveLength(2);
+  });
+
+
+  it("rejects invalid optional circuit and node fields", () => {
+    const circuit = createValidCircuit();
+
+    const invalidCircuitName = validateCircuit({
+      ...circuit,
+      name: 42,
+    });
+    expect(invalidCircuitName.valid).toBe(false);
+    expect(invalidCircuitName.issues.map((issue) => issue.path)).toContain("name");
+
+    const invalidNodeName = validateCircuit({
+      ...circuit,
+      nodes: circuit.nodes.map((node, index) =>
+        index === 0 ? { ...node, name: 42 } : node,
+      ),
+    });
+    expect(invalidNodeName.valid).toBe(false);
+    expect(invalidNodeName.issues.map((issue) => issue.path)).toContain("nodes[0].name");
+
+    const invalidReferenceFlag = validateCircuit({
+      ...circuit,
+      nodes: circuit.nodes.map((node, index) =>
+        index === 0 ? { ...node, isReference: "true" } : node,
+      ),
+    });
+    expect(invalidReferenceFlag.valid).toBe(false);
+    expect(invalidReferenceFlag.issues.map((issue) => issue.path)).toContain("nodes[0].isReference");
+  });
+
+  it("rejects non-primitive component parameter values", () => {
+    const circuit = createValidCircuit();
+    const component = circuit.components[0]!;
+
+    const result = validateCircuit({
+      ...circuit,
+      components: [
+        {
+          ...component,
+          parameters: {
+            ...component.parameters,
+            malformedObject: { value: 1 },
+            malformedArray: [1, 2],
+            malformedNull: null,
+          },
+        },
+        ...circuit.components.slice(1),
+      ],
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.issues.map((issue) => issue.path)).toEqual(
+      expect.arrayContaining([
+        "components[0].parameters.malformedObject",
+        "components[0].parameters.malformedArray",
+        "components[0].parameters.malformedNull",
+      ]),
+    );
+  });
+
+  it("accepts valid optional names and reference flags", () => {
+    const circuit = createValidCircuit();
+
+    const result = validateCircuit({
+      ...circuit,
+      name: "Valid circuit",
+      nodes: circuit.nodes.map((node, index) => ({
+        ...node,
+        name: `Node ${index}`,
+        isReference: index === 0,
+      })),
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.issues).toHaveLength(0);
+  });
+
 });

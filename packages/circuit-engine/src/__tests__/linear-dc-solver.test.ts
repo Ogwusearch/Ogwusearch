@@ -79,6 +79,43 @@ describe("solveLinearDcCircuit", () => {
     expect(result.analysis.branchResults.r1!.currentAmps).toBeCloseTo(0.002, 10);
   });
 
+  it("models ideal capacitors as open circuits in steady-state DC", () => {
+    const base = voltageDivider();
+    const circuit: CircuitDefinition = {
+      ...base,
+      components: [
+        ...base.components,
+        {
+          id: "c1",
+          kind: "capacitor",
+          terminals: { positive: "midpoint", negative: "ground" },
+          parameters: {},
+        },
+        {
+          id: "c2",
+          kind: "capacitor",
+          terminals: { positive: "ground", negative: "midpoint" },
+          parameters: {},
+        },
+      ],
+    };
+
+    const result = solveLinearDcCircuit(circuit);
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    expect(result.analysis.nodeVoltages.midpoint).toBeCloseTo(6, 10);
+
+    expect(result.analysis.branchResults.c1!.voltageVolts).toBeCloseTo(6, 10);
+    expect(result.analysis.branchResults.c1!.currentAmps).toBe(0);
+    expect(result.analysis.branchResults.c1!.powerWatts).toBe(0);
+
+    expect(result.analysis.branchResults.c2!.voltageVolts).toBeCloseTo(-6, 10);
+    expect(result.analysis.branchResults.c2!.currentAmps).toBe(0);
+    expect(result.analysis.branchResults.c2!.powerWatts).toBe(0);
+  });
+
   it("rejects circuits without exactly one reference node", () => {
     const circuit: CircuitDefinition = {
       id: "no-ground",
@@ -160,7 +197,7 @@ describe("solveLinearDcCircuit", () => {
 
     expect(result.success).toBe(false);
     if (result.success) return;
-    expect(result.errors[0]!.code).toBe("SINGULAR_SYSTEM");
+    expect(result.errors[0]!.code).toBe("UNDERDETERMINED_SYSTEM");
   });
 
   it("preserves voltage-source polarity and signed branch currents", () => {
@@ -411,4 +448,197 @@ describe("solveLinearDcCircuit", () => {
     expect(result.errors[0]!.code).toBe("NON_FINITE_RESULT");
   });
 
+  it("preserves __proto__ as an ordinary reference-node and branch ID", () => {
+    const circuit: CircuitDefinition = {
+      id: "special-identifiers",
+      nodes: [
+        { id: "__proto__", isReference: true },
+        { id: "out" },
+      ],
+      components: [
+        {
+          id: "v1",
+          kind: "voltage-source",
+          terminals: {
+            positive: "out",
+            negative: "__proto__",
+          },
+          parameters: { voltageVolts: 5 },
+        },
+        {
+          id: "__proto__",
+          kind: "resistor",
+          terminals: {
+            positive: "out",
+            negative: "__proto__",
+          },
+          parameters: { resistanceOhms: 1000 },
+        },
+      ],
+    };
+
+    const result = solveLinearDcCircuit(circuit);
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    expect(
+      Object.hasOwn(result.analysis.nodeVoltages, "__proto__"),
+    ).toBe(true);
+
+    expect(
+      Object.hasOwn(result.analysis.branchResults, "__proto__"),
+    ).toBe(true);
+
+    expect(result.analysis.nodeVoltages["__proto__"]).toBe(0);
+    expect(result.analysis.branchResults["__proto__"]!.currentAmps)
+      .toBeCloseTo(0.005, 10);
+  });
+
+  it("rejects a resistance whose reciprocal overflows", () => {
+    const base = voltageDivider();
+
+    const circuit: CircuitDefinition = {
+      ...base,
+      components: base.components.map((component) =>
+        component.id === "r1"
+          ? {
+              ...component,
+              parameters: {
+                resistanceOhms: Number.MIN_VALUE,
+              },
+            }
+          : component,
+      ),
+    };
+
+    const result = solveLinearDcCircuit(circuit);
+
+    expect(result.success).toBe(false);
+    if (result.success) return;
+
+    expect(result.errors[0]!.code)
+      .toBe("INVALID_COMPONENT_PARAMETER");
+
+    expect(result.errors[0]!.message)
+      .toContain("unrepresentable conductance");
+  });
+
+  it("accepts the largest finite resistance when its conductance is representable", () => {
+    const circuit: CircuitDefinition = {
+      id: "maximum-finite-resistance",
+      nodes: [
+        { id: "ground", isReference: true },
+        { id: "out" },
+      ],
+      components: [
+        {
+          id: "v1",
+          kind: "voltage-source",
+          terminals: {
+            positive: "out",
+            negative: "ground",
+          },
+          parameters: { voltageVolts: 1 },
+        },
+        {
+          id: "r1",
+          kind: "resistor",
+          terminals: {
+            positive: "out",
+            negative: "ground",
+          },
+          parameters: {
+            resistanceOhms: Number.MAX_VALUE,
+          },
+        },
+      ],
+    };
+
+    const conductance = 1 / Number.MAX_VALUE;
+
+    expect(Number.isFinite(conductance)).toBe(true);
+    expect(conductance).toBeGreaterThan(0);
+
+    const result = solveLinearDcCircuit(circuit);
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    expect(result.analysis.branchResults.r1!.currentAmps)
+      .toBeGreaterThan(0);
+
+    expect(Number.isFinite(
+      result.analysis.branchResults.r1!.currentAmps,
+    )).toBe(true);
+  });
+
+});
+
+describe("Independent multi-source MNA reference", () => {
+  it("independently verifies multi-source MNA results", () => {
+    const circuit: CircuitDefinition = {
+      id: "independent-mna-reference",
+      nodes: [
+        { id: "ground", isReference: true },
+        { id: "A" },
+        { id: "B" },
+      ],
+      components: [
+        {
+          id: "r1",
+          kind: "resistor",
+          terminals: { positive: "A", negative: "ground" },
+          parameters: { resistanceOhms: 1000 },
+        },
+        {
+          id: "r2",
+          kind: "resistor",
+          terminals: { positive: "A", negative: "B" },
+          parameters: { resistanceOhms: 2000 },
+        },
+        {
+          id: "r3",
+          kind: "resistor",
+          terminals: { positive: "B", negative: "ground" },
+          parameters: { resistanceOhms: 1000 },
+        },
+        {
+          id: "i1",
+          kind: "current-source",
+          terminals: { positive: "A", negative: "ground" },
+          parameters: { currentAmps: 0.001 },
+        },
+        {
+          id: "v1",
+          kind: "voltage-source",
+          terminals: { positive: "B", negative: "ground" },
+          parameters: { voltageVolts: 5 },
+        },
+      ],
+    };
+
+    const result = solveLinearDcCircuit(circuit);
+
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+
+    const { nodeVoltages, branchResults } = result.analysis;
+
+    expect(nodeVoltages.A).toBeCloseTo(1, 10);
+    expect(nodeVoltages.B).toBeCloseTo(5, 10);
+
+    expect(branchResults.r1!.currentAmps).toBeCloseTo(0.001, 10);
+    expect(branchResults.r2!.currentAmps).toBeCloseTo(-0.002, 10);
+    expect(branchResults.r3!.currentAmps).toBeCloseTo(0.005, 10);
+    expect(branchResults.i1!.currentAmps).toBeCloseTo(0.001, 10);
+    expect(branchResults.v1!.currentAmps).toBeCloseTo(-0.007, 10);
+
+    const totalPower = Object.values(branchResults).reduce(
+      (sum, branch) => sum + branch.powerWatts,
+      0,
+    );
+
+    expect(totalPower).toBeCloseTo(0, 10);
+  });
 });
