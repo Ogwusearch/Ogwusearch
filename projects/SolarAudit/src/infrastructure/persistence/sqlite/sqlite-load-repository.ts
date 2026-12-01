@@ -10,6 +10,15 @@ import type {
   SqliteDatabase,
 } from "./database/sqlite-database.js";
 
+import {
+  parseJsonPayload,
+  parseLoad,
+} from "./validation/index.js";
+
+import {
+  fail,
+} from "./validation/validation-guards.js";
+
 export class SqliteLoadRepository implements LoadRepository {
   constructor(
     private readonly database: SqliteDatabase,
@@ -33,33 +42,65 @@ export class SqliteLoadRepository implements LoadRepository {
     return load;
   }
 
+  private parseRow(row: {
+    id: string;
+    project_id: string;
+    payload: string;
+  }): SolarAuditLoad {
+    const context = {
+      entity: "load" as const,
+      rowId: row.id,
+    };
+
+    const load = parseLoad(
+      parseJsonPayload(row.payload, context),
+      context,
+    );
+
+    if (load.id !== row.id) {
+      fail(context, "$.id", "Does not match the database id column.");
+    }
+
+    if (load.projectId !== row.project_id) {
+      fail(
+        context,
+        "$.projectId",
+        "Does not match the database project_id column.",
+      );
+    }
+
+    return load;
+  }
+
   async findById(
     loadId: string,
   ): Promise<SolarAuditLoad | undefined> {
     const row = this.database.connection.prepare(`
-      SELECT payload
+      SELECT id, project_id, payload
       FROM solar_audit_loads
       WHERE id = ?
-    `).get(loadId) as { payload: string } | undefined;
+    `).get(loadId) as
+      | { id: string; project_id: string; payload: string }
+      | undefined;
 
-    return row
-      ? JSON.parse(row.payload) as SolarAuditLoad
-      : undefined;
+    return row ? this.parseRow(row) : undefined;
   }
 
   async findByProjectId(
     projectId: string,
   ): Promise<readonly SolarAuditLoad[]> {
     const rows = this.database.connection.prepare(`
-      SELECT payload
+      SELECT id, project_id, payload
       FROM solar_audit_loads
       WHERE project_id = ?
       ORDER BY rowid
-    `).all(projectId) as { payload: string }[];
+    `).all(projectId) as {
+      id: string;
+      project_id: string;
+      payload: string;
+    }[];
 
-    return rows.map(
-      (row) => JSON.parse(row.payload) as SolarAuditLoad,
-    );
+    return rows.map((row) => this.parseRow(row));
   }
 
   async save(

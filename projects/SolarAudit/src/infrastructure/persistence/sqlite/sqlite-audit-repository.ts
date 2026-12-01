@@ -10,6 +10,15 @@ import type {
   SqliteDatabase,
 } from "./database/sqlite-database.js";
 
+import {
+  parseAudit,
+  parseJsonPayload,
+} from "./validation/index.js";
+
+import {
+  fail,
+} from "./validation/validation-guards.js";
+
 export class SqliteAuditRepository implements AuditRepository {
   constructor(
     private readonly database: SqliteDatabase,
@@ -37,14 +46,40 @@ export class SqliteAuditRepository implements AuditRepository {
     auditId: string,
   ): Promise<SolarAudit | undefined> {
     const row = this.database.connection.prepare(`
-      SELECT payload
+      SELECT id, project_id, payload
       FROM solar_audit_audits
       WHERE id = ?
-    `).get(auditId) as { payload: string } | undefined;
+    `).get(auditId) as
+      | { id: string; project_id: string; payload: string }
+      | undefined;
 
-    return row
-      ? JSON.parse(row.payload) as SolarAudit
-      : undefined;
+    if (!row) {
+      return undefined;
+    }
+
+    const context = {
+      entity: "audit" as const,
+      rowId: row.id,
+    };
+
+    const audit = parseAudit(
+      parseJsonPayload(row.payload, context),
+      context,
+    );
+
+    if (audit.id !== row.id) {
+      fail(context, "$.id", "Does not match the database id column.");
+    }
+
+    if (audit.projectId !== row.project_id) {
+      fail(
+        context,
+        "$.projectId",
+        "Does not match the database project_id column.",
+      );
+    }
+
+    return audit;
   }
 
   async save(

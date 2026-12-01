@@ -43,7 +43,16 @@ function createAuditCalculationResult(
       status: "SUCCESS",
       valid: true,
       value: {
+        loads: [],
         totalConnectedLoadW,
+        totalRunningLoadW: totalConnectedLoadW,
+        normalCoincidentDemandW: totalConnectedLoadW,
+        totalApparentPowerVA: totalConnectedLoadW,
+        dailyEnergyWh: 0,
+        monthlyEnergyWh: 0,
+        peakDemandW: totalConnectedLoadW,
+        designMargin: 0,
+        designPeakDemandW: totalConnectedLoadW,
         nested: {
           preserved: true,
         },

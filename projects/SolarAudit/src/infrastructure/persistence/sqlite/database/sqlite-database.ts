@@ -1,8 +1,8 @@
 import Database from "better-sqlite3";
 
 import {
-  SQLITE_SCHEMA,
-} from "./schema.js";
+  migrateSqliteDatabase,
+} from "./migrations.js";
 
 /**
  * Shared SQLite connection for SolarAudit persistence adapters.
@@ -18,7 +18,12 @@ export class SqliteDatabase {
   ) {
     this.connection = new Database(filename);
 
-    this.connection.exec(SQLITE_SCHEMA);
+    try {
+      migrateSqliteDatabase(this.connection);
+    } catch (error) {
+      this.connection.close();
+      throw error;
+    }
   }
 
   close(): void {
