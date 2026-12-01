@@ -11,70 +11,41 @@
 
 ---
 
-## 🌍 Overview
+## Overview
 
-**Ogwusearch Engineering** is an engineering software ecosystem for building deterministic calculation engines, reusable engineering infrastructure, simulations, technical tools, APIs, Model Context Protocol (MCP) services, and AI-assisted engineering workflows.
+**Ogwusearch Engineering** is a software and engineering workspace for reusable engineering infrastructure, domain calculation engines, technical applications, and AI-assisted engineering workflows.
 
-The platform is built around one architectural principle:
+The central architectural principle is:
 
-> **Engineering infrastructure comes first. Domain mathematics comes second. Applications, APIs, MCP, and AI consume that infrastructure.**
+> **Engineering contracts and reusable infrastructure support domain engines; applications and services consume those engines. AI orchestrates engineering tools but does not replace their calculations.**
 
-Engineering logic should not be buried inside user interfaces, database layers, API handlers, or AI prompts.
+Engineering behavior should remain deterministic, unit-aware, validated, traceable, testable, and independently reviewable. Engineering mathematics should not be duplicated inside user interfaces, API handlers, databases, or AI prompts.
 
-Instead, Ogwusearch Engineering separates reusable engineering infrastructure from domain mathematics so that calculations can remain:
+The repository is a pnpm workspace containing foundation and domain packages alongside application and tooling projects. The inventory below describes what is present in the tracked repository; directory presence does not by itself establish production readiness or architecture approval.
 
-* Deterministic
-* Traceable
-* Unit-aware
-* Validated
-* Testable
-* Serializable
-* Reviewable
-* Reusable
+## Contents
 
-The current repository establishes the **engineering foundation** and a modular **Solar Engineering Engine** on top of it.
-
----
-
-## 📑 Table of Contents
-
-* [🚀 Quick Start](#-quick-start)
-* [🎯 Mission](#-mission)
-* [🧭 Engineering Philosophy](#-engineering-philosophy)
-* [🏗️ Architecture](#️-architecture)
-* [⚡ Engineering Pipeline](#-engineering-pipeline)
-* [🏛️ Engineering Foundation](#️-engineering-foundation)
-* [🔬 Engineering Engines](#-engineering-engines)
-* [☀️ Solar Engineering](#️-solar-engineering)
-* [📦 Repository Structure](#-repository-structure)
-* [🔗 Dependency Architecture](#-dependency-architecture)
-* [🛠️ Technology Stack](#️-technology-stack)
-* [🧪 Development Workflow](#-development-workflow)
-* [✅ Testing Strategy](#-testing-strategy)
-* [📊 Engineering Standards](#-engineering-standards)
-* [🤖 AI Engineering & MCP](#-ai-engineering--mcp)
-* [🗺️ Roadmap](#️-roadmap)
-* [📚 Documentation](#-documentation)
-* [🤝 Contributing](#-contributing)
-* [🌍 Long-Term Vision](#-long-term-vision)
-* [🧠 Core Principles](#-core-principles)
+- [Quick start](#quick-start)
+- [Architecture principles](#architecture-principles)
+- [Workspace inventory](#workspace-inventory)
+- [Package scripts](#package-scripts)
+- [Solar Engineering Engine](#solar-engineering-engine)
+- [Development and verification](#development-and-verification)
+- [Engineering standards](#engineering-standards)
+- [AI and MCP direction](#ai-and-mcp-direction)
+- [Architecture governance](#architecture-governance)
 
 ---
 
-# 🚀 Quick Start
+## Quick start
 
-## Prerequisites
+### Requirements
 
-Install:
+- Node.js
+- pnpm 10 (the root manifest declares `pnpm@10.0.0`)
+- Git
 
-| Tool       | Purpose                         |
-| ---------- | ------------------------------- |
-| Node.js    | Runtime and tooling             |
-| pnpm       | Workspace package manager       |
-| Git        | Version control                 |
-| TypeScript | Engineering package development |
-
-Verify:
+Check the installed tools:
 
 ```bash
 node --version
@@ -82,1531 +53,465 @@ pnpm --version
 git --version
 ```
 
----
-
-## Clone the Repository
+Clone and install:
 
 ```bash
 git clone https://github.com/Ogwusearch/Ogwusearch.git
 cd Ogwusearch
-```
-
----
-
-## Install Dependencies
-
-```bash
 pnpm install
 ```
 
----
+### Root workspace commands
 
-## Run Tests
+The root `package.json` currently declares these scripts:
 
-Run the workspace test suite:
+| Command | Configured behavior |
+| --- | --- |
+| `pnpm build` | Runs TypeScript project build mode (`tsc -b`). |
+| `pnpm typecheck` | Runs TypeScript project build mode with non-pretty output. |
+| `pnpm test` | Runs recursive package builds where configured, then `vitest run`. |
+| `pnpm test:watch` | Starts Vitest in watch mode. |
 
-```bash
-pnpm vitest run
-```
+Use the configured scripts rather than assuming a command exists because a tool is installed as a dependency.
 
-For the current Solar Engine package:
+For the Solar Engine:
 
 ```bash
 pnpm --filter @ogwusearch/solar-engine test
-```
-
-The current Solar Engine baseline contains:
-
-```text
-55 test files
-577 tests passed
-```
-
-The test suite covers calculation behavior, validation, warnings, regression cases, traces, and integration workflows.
-
----
-
-## Type Check
-
-Workspace:
-
-```bash
-pnpm tsc --noEmit
-```
-
-Individual packages can also be checked directly:
-
-```bash
-pnpm --filter @ogwusearch/engineering-core exec tsc --noEmit
-pnpm --filter @ogwusearch/solar-engine exec tsc --noEmit
-```
-
----
-
-## Build
-
-```bash
-pnpm build
-```
-
-Or build Solar Engine directly:
-
-```bash
+pnpm --filter @ogwusearch/solar-engine typecheck
 pnpm --filter @ogwusearch/solar-engine build
 ```
 
-The generated Solar Engine package is an ES module and can be loaded directly by Node.js from its `dist` output.
+These package scripts are declared in `packages/solar-engine/package.json`.
 
 ---
 
-## Development Loop
+## Architecture principles
 
-A normal development cycle is:
-
-```bash
-git pull
-
-pnpm install
-
-pnpm vitest run
-
-pnpm tsc --noEmit
-
-pnpm build
-
-git status
-```
-
-Before committing:
-
-```bash
-git diff
-git diff --cached
-git status
-```
-
-Then:
-
-```bash
-git add <intended-files>
-git commit -m "describe your change"
-git push origin main
-```
-
-> **First principle:** Engineering tests and contracts come before application features.
-
----
-
-# 🎯 Mission
-
-Ogwusearch Engineering converts engineering knowledge into reusable software infrastructure.
-
-The system is designed around:
-
-> **Calculate → Validate → Simulate → Explain → Document → Automate**
-
-The ecosystem combines:
-
-* 💻 Software Engineering
-* ⚡ Electrical Engineering
-* ☀️ Solar Engineering
-* 📐 Deterministic Engineering Calculations
-* 🔬 Engineering Simulation
-* ✅ Validation Infrastructure
-* 📊 Engineering Reporting
-* 📄 Technical Documentation
-* 🤖 Artificial Intelligence
-* 🔌 Model Context Protocol
-
-## Goals
-
-* Build reusable engineering engines.
-* Make engineering calculations deterministic.
-* Make assumptions explicit.
-* Make calculations traceable.
-* Make engineering results testable.
-* Separate engineering mathematics from applications.
-* Provide structured interfaces for APIs and MCP.
-* Enable AI to orchestrate engineering tools without owning engineering mathematics.
-
----
-
-# 🧭 Engineering Philosophy
-
-Engineering calculations should behave like engineering infrastructure—not spreadsheets, UI logic, or AI guesses.
-
-## Engineering Characteristics
-
-| Characteristic    | Description                                                        |
-| ----------------- | ------------------------------------------------------------------ |
-| **Deterministic** | The same valid input produces the same engineering result.         |
-| **Traceable**     | Calculations can preserve how results were produced.               |
-| **Unit-aware**    | Engineering quantities use explicit units and dimensions.          |
-| **Validated**     | Invalid inputs are rejected before dependent calculations execute. |
-| **Reusable**      | Engines can support applications, APIs, MCP, and AI workflows.     |
-| **Serializable**  | Results can be represented consistently for storage and transport. |
-| **Reviewable**    | Warnings, assumptions, issues, and traces remain inspectable.      |
-| **Testable**      | Engineering behavior is covered by automated tests.                |
-
----
-
-## Engineering Philosophy Diagram
+The intended separation of responsibilities is:
 
 ```text
-ENGINEERING PROBLEM
-        │
-        ▼
-      INPUT
-        │
-        ▼
-   VALIDATION
-        │
-        ▼
- ENGINEERING ENGINE
-        │
-        ▼
-   CALCULATION
-        │
-        ▼
-    WARNINGS
-        │
-        ▼
- ENGINEERING RESULT
-    ├── ASSUMPTIONS
-    ├── TRACE
-    ├── ISSUES
-    └── REPORTS
-        │
-        ▼
- APPLICATIONS / API / MCP / AI
+Human / AI interaction
+        |
+        v
+Applications and user workflows
+        |
+        v
+Services and integration interfaces
+        |
+        v
+Domain engineering packages
+        |
+        v
+Reusable engineering infrastructure
 ```
 
-AI interacts with engineering infrastructure.
+This is an architectural direction, not a claim that every layer is fully implemented or that every package has been formally classified.
 
-The engineering infrastructure remains deterministic.
+### Engineering calculation lifecycle
 
----
-
-# 🏗️ Architecture
-
-Ogwusearch Engineering follows a layered architecture.
-
-```text
-USER / AI
-    │
-    ▼
-APPLICATIONS
-    │
-    ▼
-ENGINEERING SERVICES
-    │
-    ▼
-DOMAIN ENGINES
-    │
-    ▼
-ENGINEERING CORE
-    │
-    ▼
-ENGINEERING TYPES
-    │
-    ├── ENGINEERING UNITS
-    │
-    └── ENGINEERING VALIDATION
-```
-
-Each layer should depend only on infrastructure below it.
-
----
-
-## Architectural Layers
-
-| Layer               | Responsibility                                      |
-| ------------------- | --------------------------------------------------- |
-| User / AI           | Human interaction and AI orchestration              |
-| Applications        | Engineering user interfaces                         |
-| Services            | APIs and MCP interfaces                             |
-| Domain Engines      | Engineering mathematics                             |
-| Engineering Core    | Calculation lifecycle and orchestration             |
-| Foundation Packages | Shared engineering contracts, units, and validation |
-
----
-
-## Why Layered Architecture?
-
-The separation provides:
-
-* Reusable engineering engines.
-* Independent testing.
-* Stable dependency boundaries.
-* Separation between infrastructure and mathematics.
-* Replaceable application layers.
-* API-independent calculations.
-* MCP-independent calculations.
-* AI-independent engineering logic.
-
----
-
-# ⚡ Engineering Pipeline
-
-Engineering calculations follow a common lifecycle.
+A typical engineering operation should make its inputs and outcomes inspectable:
 
 ```text
 Input
-  │
-  ▼
-Validation
-  │
-  ▼
+  |
+  v
+Structural and domain validation
+  |
+  v
 Calculation
-  │
-  ▼
-Warnings
-  │
-  ▼
-Assumptions
-  │
-  ▼
-Result
-  │
-  ▼
-Trace
+  |
+  v
+Warnings and assumptions
+  |
+  v
+Structured result
+  |
+  v
+Trace and reporting
 ```
 
-This lifecycle is implemented by:
+Responsibilities are divided between shared infrastructure and domain-specific packages. Each engine owns its domain rules and mathematics; reusable infrastructure should not absorb domain-specific calculations.
 
-```text
-@ogwusearch/engineering-core
+### Core engineering qualities
+
+| Quality | Expected behavior |
+| --- | --- |
+| Deterministic | Equivalent valid inputs and assumptions produce repeatable results. |
+| Unit-aware | Quantities and dimensions are explicit. |
+| Validated | Invalid inputs are rejected before dependent calculations proceed. |
+| Traceable | Relevant assumptions, warnings, and calculation context can be inspected. |
+| Testable | Behavior can be verified independently of an application or AI layer. |
+| Reviewable | Contracts, dependencies, and engineering decisions are documented. |
+
+---
+
+## Workspace inventory
+
+The workspace configuration includes:
+
+```yaml
+packages:
+  - "packages/*"
+  - "projects/*"
 ```
 
-Domain engines provide the engineering-specific mathematics and domain contracts.
+### Package directories
 
----
+The following 13 package directories are present in the inspected `packages/` tree:
 
-## Calculation Lifecycle Responsibilities
+| Package | Directory |
+| --- | --- |
+| `@ogwusearch/auth` | `packages/auth` |
+| `@ogwusearch/authorization` | `packages/authorization` |
+| `@ogwusearch/battery-engine` | `packages/battery-engine` |
+| `@ogwusearch/circuit-engine` | `packages/circuit-engine` |
+| `@ogwusearch/electrical-engine` | `packages/electrical-engine` |
+| `@ogwusearch/engineering-core` | `packages/engineering-core` |
+| `@ogwusearch/engineering-telemetry` | `packages/engineering-telemetry` |
+| `@ogwusearch/engineering-tools` | `packages/engineering-tools` |
+| `@ogwusearch/engineering-types` | `packages/engineering-types` |
+| `@ogwusearch/engineering-units` | `packages/engineering-units` |
+| `@ogwusearch/engineering-validation` | `packages/engineering-validation` |
+| `@ogwusearch/load-engine` | `packages/load-engine` |
+| `@ogwusearch/solar-engine` | `packages/solar-engine` |
 
-| Stage       | Responsibility                                        |
-| ----------- | ----------------------------------------------------- |
-| Input       | Accept engineering inputs.                            |
-| Validation  | Validate reusable and domain-specific constraints.    |
-| Calculation | Execute deterministic mathematics.                    |
-| Warnings    | Preserve non-blocking engineering conditions.         |
-| Assumptions | Preserve assumptions used by the calculation.         |
-| Result      | Produce structured engineering results.               |
-| Trace       | Preserve calculation history and supporting metadata. |
+Both `circuit-engine` and `electrical-engine` exist as package directories. Their presence should not be interpreted as a statement that either is production-ready.
 
----
+### Project directories
 
-# 🏛️ Engineering Foundation
+The following five project directories are present in the inspected `projects/` tree:
 
-The engineering foundation provides reusable infrastructure beneath domain engines.
+- `projects/Engineering-Notes`
+- `projects/SolarAudit`
+- `projects/engineering-dashboard`
+- `projects/engineering-observability`
+- `projects/ogswebapp`
 
-## Foundation Packages
+A directory is not necessarily a published workspace package. Project lifecycle, implementation completeness, and package status must be determined from the project itself rather than inferred from its name.
 
-| Package                              | Responsibility                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `@ogwusearch/engineering-types`      | Shared engineering contracts and result types.                                              |
-| `@ogwusearch/engineering-units`      | Dimensions, units, quantities, conversions, and formatting.                                 |
-| `@ogwusearch/engineering-validation` | Generic validation infrastructure.                                                          |
-| `@ogwusearch/engineering-core`       | Calculation lifecycle, execution, results, traces, and reusable calculation infrastructure. |
-
----
-
-## `engineering-types`
-
-Owns shared engineering contracts.
-
-Examples include:
-
-* Calculation results
-* Calculation status
-* Errors
-* Warnings
-* Issues
-* Metadata
-* Trace structures
-* Assumption structures
-
-`engineering-types` does not own domain calculations.
-
----
-
-## `engineering-units`
-
-Owns physical quantities and unit infrastructure.
-
-Current engineering dimensions include:
-
-* Voltage
-* Current
-* Power
-* Energy
-* Resistance
-* Charge
-* Time
-* Length
-* Temperature
-* Percentage
-
-Responsibilities include:
-
-* Dimensions
-* Units
-* Quantities
-* Conversions
-* Formatting
-
-`engineering-units` does not own domain validation rules.
-
----
-
-## `engineering-validation`
-
-Provides reusable validation infrastructure.
-
-Examples include:
-
-* Required values
-* Positive values
-* Numeric validation
-* Range validation
-* Integer validation
-* Issue aggregation
-* Error/warning separation
-* Field-path preservation
-
-Domain packages build their engineering-specific validation on top of the reusable infrastructure.
-
----
-
-## `engineering-core`
-
-Provides reusable calculation infrastructure.
-
-Current responsibilities include:
-
-* Calculation definitions
-* Calculation execution
-* Calculation context
-* Calculation lifecycle
-* Validation orchestration
-* Result creation
-* Error creation
-* Warning creation
-* Trace creation
-* Trace context
-* Trace builders
-* Assumption builders
-* Reusable engineering formulas
-
-`engineering-core` does **not** own solar engineering mathematics.
-
----
-
-# 🔬 Engineering Engines
-
-Engineering engines contain domain-specific deterministic mathematics.
-
-## Current Domain Engine
-
-| Engine                     | Responsibility                                       |
-| -------------------------- | ---------------------------------------------------- |
-| `@ogwusearch/solar-engine` | Solar and renewable-energy engineering calculations. |
-
-Additional domain engines are planned for future phases.
-
-Potential future engines include:
-
-| Engine              | Intended Responsibility                      |
-| ------------------- | -------------------------------------------- |
-| `electrical-engine` | General electrical engineering calculations. |
-| `circuit-engine`    | Circuit analysis and simulation.             |
-
-These are architectural targets, not current production packages in the repository.
-
----
-
-# ☀️ Solar Engineering
-
-Solar Engine is currently the primary domain engine in the repository.
-
-Package:
+### Representative repository layout
 
 ```text
-@ogwusearch/solar-engine
-```
-
-The current architecture organizes domain functionality under:
-
-```text
-packages/solar-engine/src/modules/
-```
-
-with reusable solar infrastructure under:
-
-```text
-packages/solar-engine/src/shared/
-```
-
----
-
-## Solar Engineering Modules
-
-The current Solar Engine contains 18 modules:
-
-| Module              | Responsibility                     |
-| ------------------- | ---------------------------------- |
-| `load`              | Load calculations and validation   |
-| `energy`            | Energy consumption analysis        |
-| `peak-demand`       | Peak demand calculation            |
-| `pv-sizing`         | PV system sizing                   |
-| `pv-array`          | PV array configuration             |
-| `pv-string`         | PV string configuration            |
-| `battery`           | Battery sizing                     |
-| `inverter`          | Inverter sizing                    |
-| `charge-controller` | Charge-controller / MPPT sizing    |
-| `cable`             | Cable sizing                       |
-| `voltage-drop`      | Voltage-drop analysis              |
-| `protection`        | Electrical protection calculations |
-| `earthing`          | Earthing calculations              |
-| `generator`         | Generator sizing                   |
-| `bom`               | Bill of materials                  |
-| `costing`           | Project costing                    |
-| `system-validation` | Cross-system validation            |
-| `reports`           | Engineering report generation      |
-
----
-
-## Solar Engine Structure
-
-```text
-packages/solar-engine/
-
-├── src/
-│   ├── index.ts
-│   │
-│   ├── modules/
-│   │   ├── load/
-│   │   ├── energy/
-│   │   ├── peak-demand/
-│   │   ├── pv-sizing/
-│   │   ├── pv-array/
-│   │   ├── pv-string/
-│   │   ├── battery/
-│   │   ├── inverter/
-│   │   ├── charge-controller/
-│   │   ├── cable/
-│   │   ├── voltage-drop/
-│   │   ├── protection/
-│   │   ├── earthing/
-│   │   ├── generator/
-│   │   ├── bom/
-│   │   ├── costing/
-│   │   ├── system-validation/
-│   │   └── reports/
-│   │
-│   └── shared/
-│       ├── assumptions/
-│       ├── constants/
-│       ├── derating/
-│       ├── irradiance/
-│       ├── standards/
-│       ├── temperature/
-│       └── warnings/
-│
-├── tests/
-├── biome.json
-├── package.json
-└── tsconfig.json
-```
-
----
-
-## Solar Design Workflow
-
-The intended system-level engineering workflow is:
-
-```text
-Load Audit
-    │
-    ▼
-Energy Analysis
-    │
-    ▼
-Peak Demand
-    │
-    ▼
-PV Sizing
-    │
-    ▼
-PV Array
-    │
-    ▼
-PV String
-    │
-    ▼
-Battery
-    │
-    ▼
-Inverter
-    │
-    ▼
-Charge Controller
-    │
-    ▼
-Cable Sizing
-    │
-    ▼
-Voltage Drop
-    │
-    ▼
-Protection
-    │
-    ▼
-Earthing
-    │
-    ▼
-System Validation
-    │
-    ▼
-BOM
-    │
-    ▼
-Costing
-    │
-    ▼
-Engineering Reports
-```
-
-Individual modules remain independently testable even when used as part of a larger engineering workflow.
-
----
-
-## Peak Demand
-
-Peak-demand calculations preserve the established engineering relationships:
-
-```text
-Individual Demand
-    = Running Power × Demand Factor
-
-Normal Coincident Demand
-    = Σ Individual Demand / Diversity Factor
-
-Starting Demand
-    = Explicit Starting Power
-      OR
-      Running Power × Surge Factor
-
-Design Demand
-    = Peak Demand × (1 + Demand Margin)
-```
-
-Existing regression behavior is preserved during architectural migration.
-
----
-
-# 📦 Repository Structure
-
-The current repository is organized around the engineering foundation and Solar Engine.
-
-```text
-ogwusearch/
-
-├── README.md
+Ogwusearch/
 ├── package.json
 ├── pnpm-workspace.yaml
-├── tsconfig.base.json
-├── .gitignore
-│
 ├── packages/
+│   ├── auth/
+│   ├── authorization/
+│   ├── battery-engine/
+│   ├── circuit-engine/
+│   ├── electrical-engine/
+│   ├── engineering-core/
+│   ├── engineering-telemetry/
+│   ├── engineering-tools/
 │   ├── engineering-types/
 │   ├── engineering-units/
 │   ├── engineering-validation/
-│   ├── engineering-core/
+│   ├── load-engine/
 │   └── solar-engine/
-│
+├── projects/
+│   ├── Engineering-Notes/
+│   ├── SolarAudit/
+│   ├── engineering-dashboard/
+│   ├── engineering-observability/
+│   └── ogswebapp/
 ├── docs/
-│   ├── foundation/
-│   ├── architecture/
-│   ├── engineering/
-│   ├── standards/
-│   ├── calculations/
-│   ├── roadmap/
-│   └── media/
-│
 ├── tools/
-│   ├── generators/
-│   ├── scripts/
-│   └── development/
-│
 └── experiments/
 ```
 
-Future applications, services, and additional domain engines can be added without changing the foundation architecture.
+The final three directory names are shown as workspace-level areas, not as an exhaustive listing of their current contents.
 
 ---
 
-# 📦 Package Responsibilities
+## Package scripts
 
-## Foundation Packages
+The following table summarizes scripts found in the package manifests during this audit. A dash means no script with that name was declared in the inspected manifest.
 
-| Package                  | Purpose                                            |
-| ------------------------ | -------------------------------------------------- |
-| `engineering-types`      | Shared engineering contracts                       |
-| `engineering-units`      | Units, quantities, dimensions, and conversions     |
-| `engineering-validation` | Reusable validation                                |
-| `engineering-core`       | Calculation lifecycle and execution infrastructure |
+| Package | build | typecheck | test | test:watch |
+| --- | --- | --- | --- | --- |
+| auth | Yes | Yes | — | — |
+| authorization | Yes | Yes | — | — |
+| battery-engine | Yes | Yes | Yes | — |
+| circuit-engine | Yes | Yes | Yes | — |
+| electrical-engine | — | — | — | — |
+| engineering-core | Yes | Yes | Yes | Yes |
+| engineering-telemetry | Yes | Yes | Yes | Yes |
+| engineering-tools | Yes | Yes | — | — |
+| engineering-types | Yes | Yes | Yes | — |
+| engineering-units | Yes | Yes | Yes | — |
+| engineering-validation | Yes | Yes | Yes | — |
+| load-engine | Yes | Yes | Yes | — |
+| solar-engine | Yes | Yes | Yes | Yes |
 
----
+The root workspace also declares `build`, `typecheck`, `test`, and `test:watch`. These are manifest declarations, not proof that the commands currently pass on every machine.
 
-## Domain Packages
+### Manifest-declared internal dependencies
 
-| Package             | Purpose                         | Status  |
-| ------------------- | ------------------------------- | ------- |
-| `solar-engine`      | Solar engineering calculations  | Current |
-| `electrical-engine` | General electrical engineering  | Planned |
-| `circuit-engine`    | Circuit analysis and simulation | Planned |
+The package manifests declare these direct internal dependency relationships:
 
----
+- `engineering-units` → `engineering-types`
+- `engineering-validation` → `engineering-types`
+- `engineering-core` → `engineering-types`, `engineering-units`, `engineering-validation`
+- `battery-engine`, `circuit-engine`, and `load-engine` → `engineering-core`, `engineering-types`, `engineering-units`, `engineering-validation`
+- `solar-engine` → `battery-engine`, `engineering-core`, `engineering-types`, `engineering-units`, `engineering-validation`
+- `engineering-tools` → `engineering-types`
 
-## Future Applications
+The inspected manifests for `auth`, `authorization`, `electrical-engine`, and `engineering-telemetry` declare no internal workspace-package dependencies.
 
-The architecture is intended to support applications such as:
-
-| Project              | Purpose                            |
-| -------------------- | ---------------------------------- |
-| SolarAudit           | Solar engineering workspace        |
-| Engineering Platform | Unified engineering interface      |
-| Circuit Simulator    | Engineering simulation application |
-| Engineering Notes    | Engineering documentation          |
-| Solar Calculator     | Standalone engineering calculator  |
-| Circuit Calculator   | Circuit utilities                  |
-
-These applications are part of the platform vision and are not all current repository packages.
-
----
-
-## Future Services
-
-Planned service layers include:
-
-| Service           | Purpose                               |
-| ----------------- | ------------------------------------- |
-| `engineering-api` | Engineering HTTP API                  |
-| `engineering-mcp` | MCP server exposing engineering tools |
-
-The service layer should consume engineering engines rather than duplicate their mathematics.
+These are manifest-level observations only. They do not establish the complete source-code dependency graph, runtime behavior, or approved architecture. Project-to-package dependencies are a separate inventory.
 
 ---
 
-# 🔗 Dependency Architecture
+## Solar Engineering Engine
 
-Dependencies should point toward the engineering foundation.
+Package: `@ogwusearch/solar-engine`
 
-```text
-Applications
-     │
-     ▼
-Services
-     │
-     ▼
-Domain Engines
-     │
-     ▼
-Engineering Core
-     │
-     ├───────────────┐
-     ▼               ▼
-Engineering Types   Engineering Validation
-     │
-     ▼
-Engineering Units
-```
+Source root: `packages/solar-engine/src/`
 
-At the package level, the intended direction is:
+The current source tree contains 17 module directories:
 
-```text
-engineering-types
-       │
-       ├── engineering-units
-       │
-       ├── engineering-validation
-       │
-       └── engineering-core
-                │
-                ▼
-          solar-engine
-```
+| Module | Area |
+| --- | --- |
+| `bom` | Bill of materials |
+| `cable` | Cable sizing |
+| `charge-controller` | Charge-controller calculations |
+| `costing` | Project costing |
+| `earthing` | Earthing calculations |
+| `energy` | Energy calculations |
+| `generator` | Generator sizing |
+| `inverter` | Inverter calculations |
+| `load` | Load calculations |
+| `peak-demand` | Peak-demand calculations |
+| `protection` | Protection calculations |
+| `pv-array` | PV array calculations |
+| `pv-sizing` | PV system sizing |
+| `pv-string` | PV string calculations |
+| `reports` | Engineering reports |
+| `system-validation` | Cross-system validation |
+| `voltage-drop` | Voltage-drop analysis |
 
-Domain engines may consume the reusable foundation packages directly where their contracts require them.
+Shared infrastructure is organized under `packages/solar-engine/src/shared/`. The inspected tree contains:
 
----
+- `assumptions`
+- `constants`
+- `derating`
+- `irradiance`
+- `standards`
+- `temperature`
+- `warnings`
 
-## Architectural Rule
+The module and shared directory names describe the source organization. They should not be read as a certification of engineering completeness, standards compliance, or production readiness.
 
-The foundation must never depend on domain engines.
+### Solar Engine test inventory
 
-```text
-Foundation
-    │
-    ▼
-Domain Engines
-    │
-    ▼
-Services
-    │
-    ▼
-Applications
-    │
-    ▼
-AI / MCP
-```
+The tracked Solar Engine tree contains **52 test files**:
 
-Dependencies must remain acyclic.
+- 49 module-level test files under module `__tests__` directories.
+- 3 system integration test files under `tests/integration/`.
+
+This is a source-tree count only. It is not a test execution result and does not state how many tests pass.
+
+### Package entry points
+
+The Solar Engine manifest declares:
+
+- Package type: ESM (`"type": "module"`).
+- Runtime entry point: `dist/index.js`.
+- Type declaration entry point: `dist/index.d.ts`.
+- Export map for the package root.
+- Build, typecheck, test, and test-watch scripts.
+
+The runtime artifact must exist after a successful build; the manifest declaration alone does not prove that a current build has been run.
 
 ---
 
-## Forbidden Dependencies
+## Development and verification
 
-Do not introduce:
+### Recommended local verification
 
-```text
-❌ Foundation → Solar Engine
-
-❌ Foundation → Electrical Engine
-
-❌ Engine → React
-
-❌ Engine → Database
-
-❌ Engine → API
-
-❌ Engine → MCP
-
-❌ Engine → AI SDK
-
-❌ Engine → UI State
-```
-
-Engineering engines should remain independently executable and testable.
-
----
-
-# 🛠️ Technology Stack
-
-## Core
-
-| Technology | Purpose                     |
-| ---------- | --------------------------- |
-| TypeScript | Engineering packages        |
-| Node.js    | Runtime and tooling         |
-| pnpm       | Monorepo package management |
-| Vitest     | Automated testing           |
-| Git        | Version control             |
-
-Package tooling may evolve independently as the repository grows.
-
----
-
-## Application Layer
-
-Planned application technologies include:
-
-| Technology              | Purpose                         |
-| ----------------------- | ------------------------------- |
-| React                   | Engineering interfaces          |
-| Vite                    | Application tooling             |
-| Visualization libraries | Engineering charts and diagrams |
-| PDF tooling             | Engineering reports             |
-
-Applications should consume domain engines rather than reproduce their calculations.
-
----
-
-## Backend Services
-
-Planned service technologies include:
-
-| Technology         | Purpose                       |
-| ------------------ | ----------------------------- |
-| FastAPI / Node.js  | Engineering APIs              |
-| PostgreSQL         | Persistent application data   |
-| SQLite / IndexedDB | Offline engineering workflows |
-
-These technologies belong to service/application layers and should not become dependencies of deterministic engineering engines.
-
----
-
-## AI Layer
-
-Planned AI infrastructure includes:
-
-| Technology | Purpose                      |
-| ---------- | ---------------------------- |
-| MCP        | Engineering tool interface   |
-| LLMs       | Reasoning and orchestration  |
-| Retrieval  | Engineering knowledge access |
-
-AI is an orchestration and explanation layer—not the source of engineering truth.
-
----
-
-# 🧪 Development Workflow
-
-Every engineering feature should follow a disciplined workflow.
-
-```text
-PLAN
-  │
-  ▼
-DEFINE CONTRACT
-  │
-  ▼
-IMPLEMENT
-  │
-  ▼
-UNIT TEST
-  │
-  ▼
-INTEGRATION TEST
-  │
-  ▼
-TYPECHECK
-  │
-  ▼
-LINT / FORMAT
-  │
-  ▼
-BUILD
-  │
-  ▼
-ARCHITECTURE REVIEW
-  │
-  ▼
-COMMIT
-```
-
----
-
-## Before Writing Code
-
-1. Read the relevant development plan.
-2. Read the target package README.
-3. Inspect the existing architecture.
-4. Inspect existing source code.
-5. Inspect existing tests.
-6. Identify the current development phase.
-7. Implement only the required scope.
-
----
-
-## Working on Foundation Packages
+From the repository root:
 
 ```bash
-pnpm --filter @ogwusearch/engineering-types exec tsc --noEmit
+# Install workspace dependencies
+pnpm install
 
-pnpm --filter @ogwusearch/engineering-units exec tsc --noEmit
+# Run the configured workspace test script
+pnpm test
 
-pnpm --filter @ogwusearch/engineering-validation exec tsc --noEmit
+# Run the configured root TypeScript check
+pnpm typecheck
 
-pnpm --filter @ogwusearch/engineering-core exec tsc --noEmit
+# Build the root TypeScript project
+pnpm build
 ```
 
----
-
-## Working on Solar Engine
+For the Solar Engine package:
 
 ```bash
 pnpm --filter @ogwusearch/solar-engine test
-
-pnpm --filter @ogwusearch/solar-engine exec tsc --noEmit
-
+pnpm --filter @ogwusearch/solar-engine typecheck
 pnpm --filter @ogwusearch/solar-engine build
 ```
 
----
+Run the relevant package checks when changing a specific package. A successful package-level check does not automatically establish that the full workspace passes.
 
-# ✅ Testing Strategy
+### Test baseline reporting
 
-Testing is part of the engineering architecture.
+Do not copy historical test totals into this README as if they were current. When recording a verified baseline, include:
 
-## Test Layers
+- Date and commit SHA.
+- Exact command executed.
+- Test files and test cases reported by the runner.
+- Passed, failed, skipped, and todo counts when provided.
+- Process exit status.
+- Runtime and tool versions where relevant.
 
-1. Contract tests
-2. Normal behavior tests
-3. Boundary tests
-4. Failure tests
-5. Regression tests
-6. Integration tests
+No fresh test execution result is asserted in this document.
 
----
+### Development workflow
 
-## Engineering Tests Cover
-
-* Valid calculations
-* Invalid inputs
-* Boundary conditions
-* Validation failures
-* Engineering warnings
-* Engineering assumptions
-* Calculation traces
-* Regression cases
-* Cross-module behavior
-* System-level integration
-
----
-
-## Current Solar Engine Verification
-
-The current migrated Solar Engine baseline has been verified with:
+Use a controlled engineering workflow:
 
 ```text
-55 test files
-577 tests passed
-TypeScript compilation passed
-Production build passed
-Native Node.js ESM import passed
+PLAN
+  |
+  v
+DEFINE / REVIEW CONTRACT
+  |
+  v
+IMPLEMENT
+  |
+  v
+TEST
+  |
+  v
+TYPECHECK
+  |
+  v
+BUILD
+  |
+  v
+REVIEW DEPENDENCIES AND DOCUMENTATION
+  |
+  v
+APPROVE
 ```
 
-The generated public package can be loaded directly from:
+Before changing a package:
+
+1. Inspect its manifest, source tree, exports, and tests.
+2. Read the relevant architecture and package documentation.
+3. Identify the owning domain and contract boundaries.
+4. Preserve existing behavior with regression tests.
+5. Verify only the intended scope.
+6. Document public API and dependency changes.
+
+---
+
+## Engineering standards
+
+### Deterministic calculations
+
+For defined inputs and assumptions, calculations should not depend on hidden mutable state, current time, randomness, network state, browser state, or database state unless the domain operation explicitly requires and models that dependency.
+
+### Units and dimensions
+
+Engineering quantities should carry explicit units and dimensions. Compatible conversions should be defined; incompatible conversions should fail explicitly.
+
+### Validation
+
+Validation should execute before dependent calculations, preserve useful field paths and issue details, and distinguish blocking errors from non-blocking warnings.
+
+### Assumptions and traces
+
+Engineering assumptions should be explicit and inspectable. Where applicable, calculation results should preserve relevant inputs, outputs, formula references, warnings, assumptions, and trace metadata.
+
+### Testing
+
+Engineering tests should cover normal behavior, boundaries, invalid inputs, failure paths, regression behavior, and integration contracts. Test counts alone do not establish engineering correctness.
+
+---
+
+## AI and MCP direction
+
+AI is intended to interpret requests, select tools, orchestrate workflows, and explain structured results. Deterministic engineering packages remain responsible for engineering calculations.
+
+A target integration flow is:
 
 ```text
-packages/solar-engine/dist/index.js
+Natural-language request
+        |
+        v
+Request interpretation
+        |
+        v
+Tool selection and validation
+        |
+        v
+Service / MCP interface
+        |
+        v
+Domain engineering package
+        |
+        v
+Structured result
+        |
+        v
+Explanation and documentation
 ```
 
-The public package currently exposes the module and shared engineering APIs through its package entry point.
+The presence of an AI integration target does not imply that an MCP server or AI workflow is implemented or production-ready. Tool contracts should expose existing package behavior rather than reimplement engineering mathematics.
 
 ---
 
-## Workspace Verification
+## Architecture governance
 
-Before considering a development phase complete:
+The repository contains an evolving architecture and package-governance effort under `docs/architecture/odpa/` (Ogwusearch Domain Package Architecture).
 
-```bash
-pnpm vitest run
-pnpm tsc --noEmit
-pnpm build
-```
+**ODPA documents are drafts and are not approved standards.** Package classification, dependency rules, and migration decisions remain subject to audit and explicit approval.
 
-Where configured, linting and formatting checks should also pass.
-
----
-
-# 📊 Engineering Standards
-
-## Deterministic Calculations
-
-Engineering calculations must not depend on:
-
-* Current time
-* Randomness
-* Network state
-* Database state
-* Browser state
-* Hidden mutable globals
-
-For a given valid input and defined assumptions, the calculation should produce the same result.
-
----
-
-## Unit-Aware Engineering
-
-Engineering quantities should use explicit dimensions and units.
-
-Current foundation dimensions include:
+The governance sequence is:
 
 ```text
-Voltage
-Current
-Power
-Energy
-Resistance
-Charge
-Time
-Length
-Temperature
-Percentage
+Document
+   |
+   v
+Inspect
+   |
+   v
+Classify
+   |
+   v
+Validate
+   |
+   v
+Consolidate
+   |
+   v
+Approve
+   |
+   v
+Plan implementation
 ```
 
-Compatible conversions should succeed.
-
-Incompatible conversions should fail explicitly.
+A package's presence in the workspace or its provisional classification does not authorize renaming, migration, restructuring, dependency changes, or deletion.
 
 ---
 
-## Validation Philosophy
+## Long-term direction
 
-Validation should:
+Ogwusearch Engineering aims to provide reliable engineering infrastructure that can support:
 
-* Execute before dependent calculations.
-* Collect relevant issues.
-* Preserve issue ordering.
-* Preserve field paths.
-* Separate errors from warnings.
-* Preserve useful metadata.
-* Prevent invalid engineering states from silently entering calculations.
+- Reusable domain calculation engines.
+- Engineering applications and technical tools.
+- Engineering reporting and audit workflows.
+- APIs and MCP interfaces.
+- AI-assisted engineering workflows.
+- Reproducible, reviewable engineering calculations.
 
----
-
-## Trace Philosophy
-
-Engineering results may preserve:
-
-* Step identifiers
-* Inputs
-* Outputs
-* Formula references
-* Assumptions
-* Metadata
-* Warnings
-* Calculation context
-
-Trace ordering should remain deterministic.
-
----
-
-## Assumption Philosophy
-
-Engineering assumptions should be explicit rather than hidden inside formulas.
-
-Examples include:
-
-* Design margins
-* Efficiency assumptions
-* Temperature assumptions
-* Derating factors
-* System voltage
-* Performance factors
-* Environmental assumptions
-* Standards-related assumptions
-
-The goal is to make engineering decisions inspectable.
-
----
-
-# 🤖 AI Engineering & MCP
-
-AI is an orchestration layer.
-
-It should **not replace deterministic engineering engines**.
-
-The intended architecture is:
-
-```text
-Natural Language
-       │
-       ▼
-Understand Request
-       │
-       ▼
-Select Engineering Tool
-       │
-       ▼
-Engineering MCP
-       │
-       ▼
-Engineering Service
-       │
-       ▼
-Engineering Engine
-       │
-       ▼
-Structured Result
-       │
-       ▼
-Explanation / Documentation
-```
-
-The AI layer interprets requests and orchestrates tools.
-
-The engineering engine performs the calculation.
-
----
-
-## MCP Responsibilities
-
-Potential engineering MCP tools include:
-
-```text
-calculate_load
-
-calculate_energy_consumption
-
-calculate_pv_size
-
-calculate_pv_array
-
-calculate_pv_string
-
-calculate_battery_size
-
-calculate_inverter_size
-
-calculate_charge_controller_size
-
-calculate_cable_size
-
-calculate_voltage_drop
-
-validate_solar_system
-
-generate_bom
-
-calculate_project_cost
-
-generate_engineering_report
-```
-
-The MCP layer should expose engineering contracts.
-
-It should not duplicate engineering mathematics.
-
----
-
-# 🗺️ Roadmap
-
-The roadmap distinguishes the **current engineering foundation** from future platform development.
-
-## Phase 00 — Engineering Foundation
-
-### Status: Established
-
-* Workspace
-* Engineering types
-* Engineering units
-* Validation infrastructure
-* Engineering core
-* Core tests
-* Foundation documentation
-
----
-
-## Phase 01 — Foundation Integration
-
-### Status: Established / Continuing
-
-* Cross-package integration
-* Calculation lifecycle
-* Result infrastructure
-* Trace infrastructure
-* Formula infrastructure
-* Dependency verification
-* Foundation regression tests
-
----
-
-## Phase 02 — Solar Engine
-
-### Status: Current / Modularized
-
-The Solar Engine architecture currently contains:
-
-* Load
-* Energy
-* Peak Demand
-* PV Sizing
-* PV Array
-* PV String
-* Battery
-* Inverter
-* Charge Controller
-* Cable
-* Voltage Drop
-* Protection
-* Earthing
-* Generator
-* System Validation
-* BOM
-* Costing
-* Reports
-
-The current architecture separates:
-
-```text
-solar-engine/src/modules/
-solar-engine/src/shared/
-```
-
-from the engineering foundation.
-
----
-
-## Phase 03 — SolarAudit
-
-### Status: Planned
-
-Potential capabilities:
-
-* Dashboard
-* Customer management
-* Project management
-* Engineering workflows
-* Calculation review
-* Reporting
-* Engineering documentation
-
----
-
-## Phase 04 — Validation & Testing
-
-### Status: Ongoing
-
-* Regression testing
-* Cross-module testing
-* Boundary testing
-* Integration testing
-* Contract testing
-* Engineering invariants
-* System validation
-
----
-
-## Phase 05 — Engineering Reports
-
-### Status: Planned / Expanding
-
-* Engineering reports
-* Audit reports
-* Technical documentation
-* Calculation traces
-* Assumption summaries
-* Engineering result exports
-
----
-
-## Phase 06 — Engineering MCP
-
-### Status: Planned
-
-* MCP server
-* Engineering tools
-* Tool schemas
-* Validation interfaces
-* Structured engineering results
-
----
-
-## Phase 07 — AI Engineering Assistant
-
-### Status: Planned
-
-* Natural-language engineering interface
-* Tool orchestration
-* Engineering explanations
-* Documentation generation
-* Engineering workflow assistance
-
----
-
-## Phase 08 — Engineering Tools
-
-### Status: Planned
-
-* Solar Calculator
-* Circuit Calculator
-* Circuit Simulator
-* Engineering utilities
-* Engineering analysis tools
-
----
-
-## Phase 09 — Unified Engineering Platform
-
-### Status: Future
-
-Unify:
-
-```text
-Projects
-Tools
-Engines
-Reports
-APIs
-MCP
-AI
-Documentation
-```
-
-into a coherent engineering platform.
-
----
-
-## Phase 10 — Public Engineering Presence
-
-### Status: Future
-
-* Public documentation
-* Engineering articles
-* Demonstrations
-* Open-source engineering tools
-* Engineering portfolio
-* Educational material
-
----
-
-# 📚 Documentation
-
-Documentation is part of the engineering system.
-
-Current documentation is organized around:
-
-```text
-docs/
-
-├── foundation/
-├── architecture/
-├── engineering/
-├── standards/
-├── calculations/
-├── roadmap/
-└── media/
-```
-
-Documentation may cover:
-
-* Engineering assumptions
-* Formulas
-* Units
-* Validation rules
-* Calculation traces
-* Architecture decisions
-* Standards
-* API contracts
-* MCP tool contracts
-* Engineering workflows
-
-A public engineering system should document not only **what** it calculates, but also **how** and **under which assumptions** it calculates it.
-
----
-
-# 🤝 Contributing
-
-Contributions should preserve the engineering architecture.
-
-## Before Writing Code
-
-1. Read the relevant development plan.
-2. Read the target package documentation.
-3. Inspect the package architecture.
-4. Inspect existing tests.
-5. Identify existing contracts.
-6. Determine the appropriate layer.
-7. Implement the smallest coherent change.
-
----
-
-## Before Opening a Pull Request
-
-Run the relevant checks:
-
-```bash
-pnpm vitest run
-pnpm tsc --noEmit
-pnpm build
-```
-
-Also verify:
-
-* Deterministic behavior.
-* Dependency direction.
-* No circular dependencies.
-* Unit consistency.
-* Validation behavior.
-* Regression coverage.
-* Integration behavior.
-* Documentation for public API changes.
-
----
-
-## Architectural Review
-
-Before merging a substantial engineering change, ask:
-
-```text
-Does this belong in the foundation?
-
-Does this belong in a domain engine?
-
-Does this introduce a new dependency direction?
-
-Does this duplicate existing engineering mathematics?
-
-Are assumptions explicit?
-
-Are units explicit?
-
-Can the behavior be tested independently?
-
-Can the result be traced?
-
-Can the calculation run without a UI?
-
-Can the calculation run without AI?
-
-Can the calculation run without a database?
-```
-
----
-
-# 🌍 Long-Term Vision
-
-Ogwusearch Engineering is designed to become reusable engineering infrastructure capable of powering:
-
-* Engineering Applications
-* Engineering Calculators
-* Engineering Simulators
-* Engineering Reports
-* Engineering APIs
-* MCP Servers
-* AI Engineering Assistants
-* Engineering Automation Workflows
-
-The objective is **not simply to build applications**.
-
-The objective is to build engineering infrastructure that applications, services, and AI can trust.
-
-```text
-Engineering Knowledge
-        │
-        ▼
-Engineering Contracts
-        │
-        ▼
-Deterministic Engines
-        │
-        ▼
-Services / APIs / MCP
-        │
-        ▼
-Applications
-        │
-        ▼
-AI-Assisted Engineering
-```
-
----
-
-# 🧠 Core Principles
-
-1. **Build the engineering foundation first.**
-
-2. **Keep engineering calculations deterministic.**
-
-3. **Separate infrastructure from engineering mathematics.**
-
-4. **Keep units explicit and validation reusable.**
-
-5. **Make assumptions visible.**
-
-6. **Make calculation traces inspectable.**
-
-7. **Keep dependency direction acyclic.**
-
-8. **Test engineering behavior before depending on it.**
-
-9. **Treat documentation as part of the engineering system.**
-
-10. **Connect AI only after engineering logic is reliable.**
+The objective is not simply to build applications. It is to develop engineering infrastructure whose contracts, assumptions, calculations, and verification evidence can be inspected and trusted.
 
 ---
 
